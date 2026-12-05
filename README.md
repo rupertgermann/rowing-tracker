@@ -384,7 +384,7 @@ rowing-tracker/
 │   ├── adr/                      # Architecture Decision Records (0001–0005)
 │   ├── agents/                   # Agent docs (issue tracker, triage labels, domain)
 │   └── csvs/                     # Sample SmartRow CSVs
-├── CONTEXT.md                    # Domain glossary
+├── GLOSSARY.md                   # Domain glossary
 ├── AGENTS.md                     # Engineering rules
 └── docker-compose.yml            # Local PostgreSQL & Mailpit
 ```

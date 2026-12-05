@@ -255,7 +255,7 @@ model PostureFault {
   id             String   @id @default(cuid())
   mocapSessionId String
   strokeIndex    Int
-  faultType      String   // see CONTEXT.md PostureFault catalog
+  faultType      String   // see GLOSSARY.md PostureFault catalog
   severity       String   // 'info' | 'warning' | 'critical'
   phase          String   // 'catch' | 'drive' | 'finish' | 'recovery'
   evidenceJson   Json     // frame index + metric value + threshold

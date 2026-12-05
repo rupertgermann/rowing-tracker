@@ -50,7 +50,7 @@ export const postureThresholdsV1: VersionedPostureThresholds = {
   version: "V1",
   thresholds: {
     // British Rowing Technique: catch/drive keeps the back straight and leaning
-    // forward; CONTEXT.md fixes the v1 warning/critical bands at 30/20 deg.
+    // forward; GLOSSARY.md fixes the v1 warning/critical bands at 30/20 deg.
     rounded_back_at_catch: {
       warningBelowDeg: 30,
       criticalBelowDeg: 20,
