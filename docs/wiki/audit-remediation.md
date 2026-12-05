@@ -1,6 +1,6 @@
 # Audit remediation: 2026-11-11
 
-[Index](index.md) · [Implementation spec](https://github.com/rupertgermann/rowing-tracker/issues/140) · [Domain glossary](../../CONTEXT.md)
+[Index](index.md) · [Implementation spec](https://github.com/rupertgermann/rowing-tracker/issues/140) · [Domain glossary](../../GLOSSARY.md)
 
 ## Scope and source history
 

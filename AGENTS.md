@@ -20,8 +20,8 @@ Issues and PRDs are tracked in GitHub Issues for `rupertgermann/rowing-tracker`.
 
 ### Triage labels
 
-Triage uses the default five-label vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+Triage uses the five default labels in `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context layout: root `CONTEXT.md` plus root `docs/adr/` when present. See `docs/agents/domain.md`.
+This repo uses a single context. Read the root `GLOSSARY.md` for domain terms and `docs/adr/` for relevant decisions. See `docs/agents/domain.md`.

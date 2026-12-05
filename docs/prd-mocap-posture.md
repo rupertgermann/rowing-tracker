@@ -165,7 +165,7 @@ This section reflects the current architectural contract for mocap posture analy
 - **ADR-0004** — cloud-AI mocap payload is `PostureFault` summary (tier 3) by default; per-stroke metrics (tier 2) opt-in via `UserSettings.mocapDetailedAIShare`; raw frames (tier 1) never cross to cloud.
 - **ADR-0005** — freemocap sidecar uses a localhost HTTP/WebSocket contract and `PoseFrameStream` v2 with `world-mm-3d` keypoints.
 
-### Domain terms (see `CONTEXT.md`)
+### Domain terms (see `GLOSSARY.md`)
 
 `CapturePerspective`, `StrokeSegmentationSource`, `MocapSession`, `CueLatencyBand`, `PoseFrameStream`, `Calibration`, `PostureFault` (v1 catalog), `FaultThresholds`. Use these exact terms in code, issues, and UI copy.
 

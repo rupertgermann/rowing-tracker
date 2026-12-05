@@ -78,7 +78,7 @@ All 18 remaining findings have open `needs-triage` issues.
 
 5. **Browser calibration is required but ignored by measurement code.**
    - **What this is:** Capture collects catch/finish reference poses.
-   - **Problem:** [PostureMetricsCalculator](../../src/lib/mocap/analysis/postureMetrics.ts#L22) explicitly ignores calibration; [server analysis](../../src/lib/mocap/sessionAnalysis.ts) does not pass it through. This conflicts with the baseline-relative comparisons described in `CONTEXT.md`.
+   - **Problem:** [PostureMetricsCalculator](../../src/lib/mocap/analysis/postureMetrics.ts#L22) explicitly ignores calibration; [server analysis](../../src/lib/mocap/sessionAnalysis.ts) does not pass it through. This conflicts with the baseline-relative comparisons described in `GLOSSARY.md`.
    - **Fix / decision:** Define which metrics are calibration-relative, then implement and validate those measurements against representative recordings. Do not invent calibration mathematics as an audit cleanup.
    - **If skipped:** Users complete a calibration step that does not affect the reported measurements.
 
