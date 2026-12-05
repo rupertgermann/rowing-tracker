@@ -79,7 +79,7 @@ async function extractTextFromImage(file: File): Promise<string> {
       return '';
     }
 
-    const { SettingsService } = await import('@/lib/settings');
+    const { SettingsService, LUNA_TEXT_MODEL } = await import('@/lib/settings');
     const settings = SettingsService.getInstance();
     const aiSettings = settings.getAISettings();
     
@@ -101,7 +101,7 @@ async function extractTextFromImage(file: File): Promise<string> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-5.4-nano', // Use nano tier for simple image text extraction
+        model: LUNA_TEXT_MODEL,
         input: [
           {
             role: 'user',
@@ -118,7 +118,7 @@ async function extractTextFromImage(file: File): Promise<string> {
           }
         ],
         max_output_tokens: 2000,
-        reasoning: { effort: 'none' },
+        reasoning: { effort: 'none' }, // Keep the output budget available for extracted text.
         text: { verbosity: 'low' }
       })
     });

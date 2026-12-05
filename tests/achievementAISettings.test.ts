@@ -57,13 +57,13 @@ for (const name of ['story', 'suggestions'] as const) {
       }, maxTokens: 1600 },
       bob: { aiConfig: {
         achievementText: { model: 'gpt-5.4-nano', reasoning: 'none', verbosity: 'high' },
-        awardSuggestions: { model: 'gpt-5.5', reasoning: 'high', verbosity: 'medium' },
+        awardSuggestions: { model: 'gpt-5-nano', reasoning: 'high', verbosity: 'medium' },
       }, maxTokens: 3200 },
     });
     for (const user of ['alice', 'bob']) assert.equal((await app.post(user)).status, 200);
     assert.deepEqual(app.requests.map(p => [p.model, p.reasoning.effort, p.text.verbosity, p.max_output_tokens]), name === 'story'
-      ? [['gpt-5.5', 'high', 'low', 500], ['gpt-5.4-nano', 'none', 'high', 500]]
-      : [['gpt-5.4', 'low', 'high', 1600], ['gpt-5.5', 'high', 'medium', 3200]]);
+      ? [['gpt-5.5', 'high', 'low', 500], ['gpt-6-luna', 'none', 'high', 500]]
+      : [['gpt-5.4', 'low', 'high', 1600], ['gpt-6-luna', 'high', 'medium', 3200]]);
     assert.deepEqual(app.reads, ['alice', 'bob']);
   });
 }

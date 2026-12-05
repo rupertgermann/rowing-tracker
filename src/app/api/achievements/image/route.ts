@@ -6,6 +6,7 @@ import { applyRateLimit } from '@/lib/rateLimit';
 import { existsSync } from 'fs';
 import path from 'path';
 import { getColorPalettePrompt } from '@/lib/achievementColors';
+import { DEFAULT_ACHIEVEMENT_IMAGE_MODEL, normalizeAchievementImageModel } from '@/lib/achievementImageModel';
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
       apiKey,
       size = '1024x1024',
       quality = 'auto',  // auto, high, medium, low
-      model = 'gpt-image-2',  // gpt-image-2, gpt-image-1.5, gpt-image-1, gpt-image-1-mini
+      model = DEFAULT_ACHIEVEMENT_IMAGE_MODEL,
       colorPalette = 'classic',  // Color palette sent from client
       story
     } = body;
@@ -56,10 +57,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const allowedModels = ['gpt-image-2', 'gpt-image-1.5', 'gpt-image-1', 'gpt-image-1-mini'];
-    if (!allowedModels.includes(model)) {
+    const imageModel = normalizeAchievementImageModel(model);
+    if (!imageModel) {
       return NextResponse.json(
-        { error: `Invalid model. Supported values: ${allowedModels.join(', ')}` },
+        { error: `Invalid model. Supported model: ${DEFAULT_ACHIEVEMENT_IMAGE_MODEL}` },
         { status: 400 }
       );
     }
@@ -120,7 +121,7 @@ Style guidelines:
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: model,
+        model: imageModel,
         prompt: prompt,
         n: 1,
         size: size,

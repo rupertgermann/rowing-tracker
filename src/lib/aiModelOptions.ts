@@ -1,10 +1,11 @@
-import type { AISettings, UseCaseConfig } from '@/lib/settings';
+import { LUNA_TEXT_MODEL, type AISettings, type UseCaseConfig } from '@/lib/settings';
+import { DEFAULT_ACHIEVEMENT_IMAGE_MODEL } from './achievementImageModel';
 
 export const AI_TEXT_MODEL_OPTIONS: Array<{ value: UseCaseConfig['model']; label: string }> = [
   { value: 'gpt-5.5', label: 'GPT-5.5 (Latest)' },
   { value: 'gpt-5.4', label: 'GPT-5.4 (Most Capable)' },
   { value: 'gpt-5.4-mini', label: 'GPT-5.4 Mini (Balanced)' },
-  { value: 'gpt-5.4-nano', label: 'GPT-5.4 Nano (Fastest)' },
+  { value: LUNA_TEXT_MODEL, label: 'GPT-6 Luna (Fastest)' },
 ];
 
 export const AI_REASONING_EFFORT_OPTIONS: Array<{ value: UseCaseConfig['reasoning']; label: string }> = [
@@ -24,10 +25,7 @@ export const AI_ACHIEVEMENT_IMAGE_MODEL_OPTIONS: Array<{
   value: AISettings['achievementImageModel'];
   label: string;
 }> = [
-  { value: 'gpt-image-2', label: 'GPT Image 2 (Latest)' },
-  { value: 'gpt-image-1.5', label: 'GPT Image 1.5 (Best Quality)' },
-  { value: 'gpt-image-1', label: 'GPT Image 1 (Balanced)' },
-  { value: 'gpt-image-1-mini', label: 'GPT Image 1 Mini (Fast)' },
+  { value: DEFAULT_ACHIEVEMENT_IMAGE_MODEL, label: 'GPT Image 2.6 Flare' },
 ];
 
 export const AI_ACHIEVEMENT_IMAGE_QUALITY_OPTIONS: Array<{

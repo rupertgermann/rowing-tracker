@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
 import { initializeCloudAIFromSettings } from "../src/lib/aiConfig";
+import { AI_TEXT_MODEL_OPTIONS } from "../src/lib/aiModelOptions";
 import { settings, type Settings } from "../src/lib/settings";
+import { settingsUpdateSchema } from "../src/lib/validations/settings";
+import { loadModule } from "./helpers/loadModule";
 
 const originalMode = process.env.NEXT_PUBLIC_AI_MODE;
 const originalEnvKey = process.env.NEXT_PUBLIC_OPENAI_API_KEY;
@@ -85,4 +88,39 @@ test("operator environment keys never initialize browser AI", () => {
   storedSettings.aiSettings.openaiApiKey = '';
   installSettingsStorage(JSON.stringify(storedSettings));
   assert.equal(initializeCloudAIFromSettings(), false);
+});
+
+test("stored Nano aliases load as Luna and the settings API accepts them on save", () => {
+  const defaults = settings.getSettings();
+  const saved = {
+    ...defaults,
+    aiSettings: {
+      ...defaults.aiSettings,
+      chat: { model: 'gpt-5.4-nano', reasoning: 'low', verbosity: 'high' },
+      insights: { model: 'gpt-5-nano', reasoning: 'none', verbosity: 'medium' },
+    },
+  };
+  let storage = JSON.stringify(saved);
+  let syncScheduled = false;
+  const { settings: cached } = loadModule<{ settings: typeof settings }>('src/lib/settings.ts', {}, {
+    window: {},
+    localStorage: { getItem: () => storage, setItem(_key: string, value: string) { storage = value; } },
+    setTimeout: () => { syncScheduled = true; return 1; },
+  });
+  const { chat, insights, trainingPlans } = cached.getAISettings();
+  const expected = {
+    chat: { ...saved.aiSettings.chat, model: 'gpt-6-luna' },
+    insights: { ...saved.aiSettings.insights, model: 'gpt-6-luna' },
+    trainingPlans: defaults.aiSettings.trainingPlans,
+  };
+  assert.deepEqual(JSON.parse(JSON.stringify({ chat, insights, trainingPlans })), expected);
+  assert.partialDeepStrictEqual(JSON.parse(storage).aiSettings, expected);
+  assert.equal(syncScheduled, false, 'loading old model IDs does not sync the cached profile');
+  const { aiConfig } = settingsUpdateSchema.parse({
+    aiConfig: { chat: saved.aiSettings.chat, insights: saved.aiSettings.insights, trainingPlans },
+  });
+  assert.deepEqual(aiConfig, expected);
+  assert.deepEqual(AI_TEXT_MODEL_OPTIONS.map(({ value }) => value), [
+    'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini', 'gpt-6-luna',
+  ]);
 });

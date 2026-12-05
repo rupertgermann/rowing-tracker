@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { migrateStoredAIModels } from "@/lib/settings";
 import { prisma } from "@/lib/db/prisma";
 import {
   buildUserSettingsCreateData,
@@ -46,7 +47,9 @@ export async function GET() {
       });
     }
 
-    return NextResponse.json({ settings });
+    return NextResponse.json({
+      settings: { ...settings, aiConfig: migrateStoredAIModels(settings.aiConfig) },
+    });
   } catch (error) {
     console.error("Error fetching settings:", error);
     return NextResponse.json(
@@ -153,7 +156,9 @@ export async function POST(req: Request) {
       create: buildUserSettingsCreateData(session.user.id, updateData),
     });
 
-    return NextResponse.json({ settings });
+    return NextResponse.json({
+      settings: { ...settings, aiConfig: migrateStoredAIModels(settings.aiConfig) },
+    });
   } catch (error) {
     console.error("Error saving settings:", error);
     return NextResponse.json(

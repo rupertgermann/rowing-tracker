@@ -1,4 +1,5 @@
 import { isLegacyDataQuarantined } from './accountBoundary';
+import { DEFAULT_ACHIEVEMENT_IMAGE_MODEL, migrateAchievementImageConfig } from './achievementImageModel';
 import { DEFAULT_AWARD_SUGGESTIONS_PROMPT, DEFAULT_CHAT_SYSTEM_PROMPT } from '@/lib/aiPromptDefaults';
 import {
   defaultPostureThresholdSettings,
@@ -6,20 +7,27 @@ import {
   type UserPostureThresholdSettings
 } from '@/lib/mocap/analysis/postureThresholds';
 
-export const AI_TEXT_MODELS = ['gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini', 'gpt-5.4-nano'] as const;
+export const LUNA_TEXT_MODEL = 'gpt-6-luna';
+export const AI_TEXT_MODELS = ['gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini', LUNA_TEXT_MODEL] as const;
+export const LEGACY_NANO_TEXT_MODELS = ['gpt-5.4-nano', 'gpt-5-nano'] as const;
 
 export type AITextModel = (typeof AI_TEXT_MODELS)[number];
+
+const AI_TEXT_USE_CASES = ['chat', 'insights', 'trainingPlans', 'awardSuggestions', 'achievementText', 'userProfileGeneration'] as const;
 
 const LEGACY_AI_TEXT_MODEL_MAP: Record<string, AITextModel> = {
   'gpt-5.5': 'gpt-5.5',
   'gpt-5.4': 'gpt-5.4',
   'gpt-5.4-mini': 'gpt-5.4-mini',
-  'gpt-5.4-nano': 'gpt-5.4-nano',
+  [LUNA_TEXT_MODEL]: LUNA_TEXT_MODEL,
   'gpt-5.2': 'gpt-5.5',
   'gpt-5.1': 'gpt-5.5',
   'gpt-5-mini': 'gpt-5.4-mini',
-  'gpt-5-nano': 'gpt-5.4-nano',
 };
+
+function isLegacyNanoTextModel(model: unknown): boolean {
+  return LEGACY_NANO_TEXT_MODELS.some(legacyModel => legacyModel === model);
+}
 
 export function normalizeAITextModel(
   model: string | undefined | null,
@@ -29,7 +37,30 @@ export function normalizeAITextModel(
     return fallback;
   }
 
+  if (isLegacyNanoTextModel(model)) {
+    return LUNA_TEXT_MODEL;
+  }
+
   return LEGACY_AI_TEXT_MODEL_MAP[model] ?? fallback;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function migrateStoredAIModels<T>(config: T) {
+  const withImageModel = migrateAchievementImageConfig(config);
+  if (!isRecord(withImageModel)) return withImageModel;
+
+  let migrated: Record<string, unknown> | undefined;
+  for (const useCase of AI_TEXT_USE_CASES) {
+    const settings = withImageModel[useCase];
+    if (isRecord(settings) && isLegacyNanoTextModel(settings.model)) {
+      migrated ??= { ...withImageModel };
+      migrated[useCase] = { ...settings, model: LUNA_TEXT_MODEL };
+    }
+  }
+  return migrated ?? withImageModel;
 }
 
 // Settings types and interfaces
@@ -149,8 +180,8 @@ export interface AISettings {
   achievementStoryPrompt: string; // System prompt for achievement story generation
   achievementImagePrompt: string; // Prompt template for achievement image generation
   achievementText: UseCaseConfig; // Text/story generation configuration
-  achievementImageModel: 'gpt-image-2' | 'gpt-image-1.5' | 'gpt-image-1' | 'gpt-image-1-mini'; // Image model selection
-  achievementImageQuality: 'auto' | 'high' | 'medium' | 'low'; // gpt-image-1 quality settings
+  achievementImageModel: typeof DEFAULT_ACHIEVEMENT_IMAGE_MODEL;
+  achievementImageQuality: 'auto' | 'high' | 'medium' | 'low';
   achievementImageSize: '1024x1024' | '1024x1536' | '1536x1024' | 'auto'; // image size
   achievementImageColors: 'classic' | 'classic-red' | 'gold-blue' | 'emerald' | 'royal' | 'sunset' | 'monochrome' | 'ocean'; // color palette
 
@@ -327,7 +358,7 @@ Be brief and direct. No fluff.`,
 
       // Achievement generator (defaults)
       achievementText: { ...ACHIEVEMENT_AI_DEFAULTS.achievementText },
-      achievementImageModel: 'gpt-image-2',
+      achievementImageModel: DEFAULT_ACHIEVEMENT_IMAGE_MODEL,
       achievementImageQuality: 'auto',
       achievementImageSize: '1024x1024',
       achievementImageColors: 'classic',
@@ -716,8 +747,17 @@ Be specific and actionable. Only include information relevant to rowing training
       }
 
       const settings = JSON.parse(stored);
-      const migrated = this.migrateSettings(settings);
-      if (JSON.stringify(settings) !== JSON.stringify(migrated)) {
+      const aiSettings = migrateStoredAIModels(settings.aiSettings);
+      const migrated = this.migrateSettings({ ...settings, aiSettings });
+      const serialized = JSON.stringify(migrated);
+      if (aiSettings !== settings.aiSettings) {
+        // Wait for DB hydration or an explicit save before syncing a model migration.
+        try {
+          localStorage.setItem(this.STORAGE_KEY, serialized);
+        } catch (error) {
+          console.warn('[SETTINGS] Failed to update cached AI models:', error);
+        }
+      } else if (JSON.stringify(settings) !== serialized) {
         this.saveSettings(migrated);
       }
       return migrated;
@@ -1092,7 +1132,6 @@ Be specific and actionable. Only include information relevant to rowing training
           userProfileGeneration: this.defaultSettings.aiSettings.userProfileGeneration,
           awardSuggestionsPrompt: oldAiSettings.awardSuggestionsPrompt ?? this.defaultSettings.aiSettings.awardSuggestionsPrompt,
           // Preserve achievement image settings
-          achievementImageModel: oldAiSettings.achievementImageModel ?? this.defaultSettings.aiSettings.achievementImageModel,
           achievementImageQuality: oldAiSettings.achievementImageQuality ?? this.defaultSettings.aiSettings.achievementImageQuality,
           achievementImageSize: oldAiSettings.achievementImageSize ?? this.defaultSettings.aiSettings.achievementImageSize,
           achievementImageColors: oldAiSettings.achievementImageColors ?? this.defaultSettings.aiSettings.achievementImageColors
@@ -1109,7 +1148,6 @@ Be specific and actionable. Only include information relevant to rowing training
           achievementText: { ...this.defaultSettings.aiSettings.achievementText, ...oldAiSettings.achievementText },
           userProfileGeneration: { ...this.defaultSettings.aiSettings.userProfileGeneration, ...oldAiSettings.userProfileGeneration },
           // Preserve achievement image settings that user may have configured
-          achievementImageModel: oldAiSettings.achievementImageModel ?? this.defaultSettings.aiSettings.achievementImageModel,
           achievementImageQuality: oldAiSettings.achievementImageQuality ?? this.defaultSettings.aiSettings.achievementImageQuality,
           achievementImageSize: oldAiSettings.achievementImageSize ?? this.defaultSettings.aiSettings.achievementImageSize,
           achievementImageColors: oldAiSettings.achievementImageColors ?? this.defaultSettings.aiSettings.achievementImageColors
@@ -1126,7 +1164,6 @@ Be specific and actionable. Only include information relevant to rowing training
           achievementText: { ...this.defaultSettings.aiSettings.achievementText, ...oldAiSettings.achievementText },
           userProfileGeneration: { ...this.defaultSettings.aiSettings.userProfileGeneration, ...oldAiSettings.userProfileGeneration },
           // Preserve achievement image settings that user may have configured
-          achievementImageModel: oldAiSettings.achievementImageModel ?? this.defaultSettings.aiSettings.achievementImageModel,
           achievementImageQuality: oldAiSettings.achievementImageQuality ?? this.defaultSettings.aiSettings.achievementImageQuality,
           achievementImageSize: oldAiSettings.achievementImageSize ?? this.defaultSettings.aiSettings.achievementImageSize,
           achievementImageColors: oldAiSettings.achievementImageColors ?? this.defaultSettings.aiSettings.achievementImageColors
@@ -1139,6 +1176,7 @@ Be specific and actionable. Only include information relevant to rowing training
 
     migratedSettings.aiSettings = {
       ...migratedSettings.aiSettings,
+      achievementImageModel: DEFAULT_ACHIEVEMENT_IMAGE_MODEL,
       chat: this.normalizeUseCaseConfig(
         migratedSettings.aiSettings.chat,
         this.defaultSettings.aiSettings.chat
@@ -1195,7 +1233,6 @@ Be specific and actionable. Only include information relevant to rowing training
               ...migratedSettings.aiSettings.awardSuggestions
             },
             // Preserve achievement image settings that user may have configured
-            achievementImageModel: migratedSettings.aiSettings.achievementImageModel ?? this.defaultSettings.aiSettings.achievementImageModel,
             achievementImageQuality: migratedSettings.aiSettings.achievementImageQuality ?? this.defaultSettings.aiSettings.achievementImageQuality,
             achievementImageSize: migratedSettings.aiSettings.achievementImageSize ?? this.defaultSettings.aiSettings.achievementImageSize,
             achievementImageColors: migratedSettings.aiSettings.achievementImageColors ?? this.defaultSettings.aiSettings.achievementImageColors
