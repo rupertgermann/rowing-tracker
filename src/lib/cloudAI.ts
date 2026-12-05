@@ -2,15 +2,13 @@ import { isPersonalAIEnabled } from './aiMode';
 import { Session } from '@/types/session';
 import { TrainingPlan, TrainingWeek, TrainingSession } from '@/lib/trainingPlans';
 import type { PostureAIPayload } from '@/lib/mocap/aiPayload';
-import { SettingsService } from '@/lib/settings';
+import { LUNA_TEXT_MODEL, normalizeAITextModel, SettingsService, type AISettings, type AITextModel } from '@/lib/settings';
 import {
   DEFAULT_CHAT_SYSTEM_PROMPT,
   DEFAULT_PLAN_GENERATION_PROMPT,
   DEFAULT_SYSTEM_PROMPT,
   CHAT_TITLE_GENERATION_PROMPT
 } from '@/lib/aiPromptDefaults';
-import { normalizeAITextModel } from '@/lib/settings';
-import type { AISettings, AITextModel } from '@/lib/settings';
 import { calculatePersonalRecords, calculateSessionStats } from '@/lib/rowingSessionProjections';
 
 // OpenAI API configuration
@@ -447,7 +445,7 @@ export class CloudAIService {
 
       const config: ApiRequestConfig = {
         input: prompt,
-        model: 'gpt-5.4-nano',
+        model: LUNA_TEXT_MODEL,
         reasoning: 'none',
         verbosity: 'low',
         maxTokens: 50, // Titles are short

@@ -3,6 +3,11 @@
  */
 
 import { z } from "zod";
+import {
+  ACCEPTED_ACHIEVEMENT_IMAGE_MODEL_IDS,
+  DEFAULT_ACHIEVEMENT_IMAGE_MODEL,
+} from "@/lib/achievementImageModel";
+import { AI_TEXT_MODELS, LEGACY_NANO_TEXT_MODELS, normalizeAITextModel } from "@/lib/settings";
 
 // User Preferences
 const themeSchema = z.enum(["light", "dark", "system"]);
@@ -19,8 +24,10 @@ const preferredMetricSchema = z.enum(["pace", "power", "strokeRate", "heartRate"
 // AI Settings - Use Case Config
 const reasoningLevelSchema = z.enum(["none", "low", "medium", "high"]);
 const verbosityLevelSchema = z.enum(["low", "medium", "high"]);
-const modelSchema = z.enum(["gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano"]);
-const imageModelSchema = z.enum(["gpt-image-2", "gpt-image-1.5", "gpt-image-1", "gpt-image-1-mini"]);
+const modelSchema = z.enum([...AI_TEXT_MODELS, ...LEGACY_NANO_TEXT_MODELS])
+  .transform(model => normalizeAITextModel(model));
+const imageModelSchema = z.enum(ACCEPTED_ACHIEVEMENT_IMAGE_MODEL_IDS)
+  .transform(() => DEFAULT_ACHIEVEMENT_IMAGE_MODEL);
 const imageQualitySchema = z.enum(["auto", "high", "medium", "low"]);
 const imageSizeSchema = z.enum(["1024x1024", "1024x1536", "1536x1024", "auto"]);
 const colorPaletteSchema = z.enum(["classic", "classic-red", "gold-blue", "emerald", "royal", "sunset", "monochrome", "ocean"]);
