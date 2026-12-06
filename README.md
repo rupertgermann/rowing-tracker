@@ -6,6 +6,8 @@ A free, open-source web app that turns your SmartRow workout exports into analyt
 
 If you row with a SmartRow, export your workouts from smartrow.fit. Upload the session-list CSV to import session summaries. For stroke-by-stroke data, upload the detailed ZIP. You can track your trends and personal records in one place.
 
+**[Project website](https://rupertgermann.github.io/rowing-tracker/)**: demo video, screenshots and every feature on one page.
+
 ![Rowing Tracker dashboard with total distance, time, pace and power, streaks and a monthly comparison](docs/user-guide/images/01-dashboard.png)
 
 Rowing Tracker is an independent project. It is not affiliated with, endorsed by or supported by SmartRow or WaterRower.
