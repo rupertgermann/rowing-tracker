@@ -48,81 +48,107 @@ For a screenshot-based explanation of every module and interactive control, see 
 
 #### Analytics charts
 
-![Consistency score over time](docs/images/charts/analytics-consistency-score-over-time.png)
+![Consistency score over time](docs/images/charts/analytics-consistency-score-over-time.png)\
+*Workout scores track stroke consistency over time on a 0 to 100 scale, with higher scores indicating steadier strokes.*
 
 <details>
 <summary>More analytics charts</summary>
 
 **Workout trends**
 
-![Average pace over time](docs/images/charts/analytics-average-pace-over-time.png)
+![Average pace over time](docs/images/charts/analytics-average-pace-over-time.png)\
+*The chart plots each workout's average time per 500 meters by date, with lower times indicating a faster pace.*
 
-![Average power over time](docs/images/charts/analytics-average-power-over-time.png)
+![Average power over time](docs/images/charts/analytics-average-power-over-time.png)\
+*The line tracks average power in watts across workout dates.*
 
-![Stroke rate over time](docs/images/charts/analytics-stroke-rate-over-time.png)
+![Stroke rate over time](docs/images/charts/analytics-stroke-rate-over-time.png)\
+*The line tracks each workout's average cadence in strokes per minute.*
 
-![Energy burned over time](docs/images/charts/analytics-energy-over-time.png)
+![Energy burned over time](docs/images/charts/analytics-energy-over-time.png)\
+*The chart tracks estimated calories burned per workout over time.*
 
-![Workout duration over time](docs/images/charts/analytics-duration-over-time.png)
+![Workout duration over time](docs/images/charts/analytics-duration-over-time.png)\
+*The chart plots workout duration in minutes by date.*
 
-![Distance over time across workouts](docs/images/charts/analytics-distance-over-time.png)
+![Distance over time across workouts](docs/images/charts/analytics-distance-over-time.png)\
+*The line shows how far you rowed in each workout, ordered by date.*
 
 **Posture**
 
-![Posture fault frequency with counts for the recorded session](docs/images/charts/analytics-posture-fault-frequency.png)
+![Posture fault frequency with counts for the recorded session](docs/images/charts/analytics-posture-fault-frequency.png)\
+*Per-session counts show how often the motion capture analysis detected each posture fault.*
 
 **Performance correlations**
 
-![Split time over date, colored by stroke rate](docs/images/charts/analytics-split-time-over-date-lower-is-better.png)
+![Split time over date, colored by stroke rate](docs/images/charts/analytics-split-time-over-date-lower-is-better.png)\
+*The chart plots workout split times by date, colors each dot by stroke-rate band, and adds a three-session moving average.*
 
-![Power vs pace](docs/images/charts/analytics-power-vs-pace.png)
+![Power vs pace](docs/images/charts/analytics-power-vs-pace.png)\
+*Each dot compares a workout's average power with its average time per 500 meters.*
 
-![Stroke rate vs pace](docs/images/charts/analytics-stroke-rate-vs-pace.png)
+![Stroke rate vs pace](docs/images/charts/analytics-stroke-rate-vs-pace.png)\
+*Each dot pairs a workout's average stroke rate with its average time per 500 meters.*
 
-![Duration vs distance](docs/images/charts/analytics-duration-vs-distance.png)
+![Duration vs distance](docs/images/charts/analytics-duration-vs-distance.png)\
+*Each dot compares how long a workout lasted with the distance rowed.*
 
-![Energy vs duration](docs/images/charts/analytics-energy-vs-duration.png)
+![Energy vs duration](docs/images/charts/analytics-energy-vs-duration.png)\
+*Each dot shows a workout's estimated calories burned and how long it lasted.*
 
-![Power vs stroke rate](docs/images/charts/analytics-power-vs-stroke-rate.png)
+![Power vs stroke rate](docs/images/charts/analytics-power-vs-stroke-rate.png)\
+*Each dot pairs a workout's average stroke rate with its average power in watts.*
 
-![Distance vs power](docs/images/charts/analytics-distance-vs-power.png)
+![Distance vs power](docs/images/charts/analytics-distance-vs-power.png)\
+*Each dot compares the total distance and average power for one workout.*
 
 </details>
 
 #### Session detail charts
 
-![Power and stroke rate over the distance of one workout](docs/images/charts/session-power-and-stroke-rate.png)
+![Power and stroke rate over the distance of one workout](docs/images/charts/session-power-and-stroke-rate.png)\
+*The two lines track power in watts and stroke rate in strokes per minute over the distance rowed.*
 
 <details>
 <summary>More session detail charts</summary>
 
 **Performance Graphs**
 
-![Actual and average split in the pace analysis](docs/images/charts/session-pace-analysis.png)
+![Actual and average split in the pace analysis](docs/images/charts/session-pace-analysis.png)\
+*The chart compares actual and average split times during the workout, both measured as time per 500 meters.*
 
-![Energy expended per stroke](docs/images/charts/session-work-per-stroke.png)
+![Energy expended per stroke](docs/images/charts/session-work-per-stroke.png)\
+*The chart shows the work performed on each stroke, measured in joules.*
 
-![Boat distance per stroke](docs/images/charts/session-distance-per-stroke.png)
+![Boat distance per stroke](docs/images/charts/session-distance-per-stroke.png)\
+*Each point shows how many meters the boat traveled on that stroke.*
 
 Heart Rate Response appears when the workout includes heart-rate data.
 
 **Segments**
 
-![Average power and split for each 100-meter segment](docs/images/charts/session-100m-segment-analysis.png)
+![Average power and split for each 100-meter segment](docs/images/charts/session-100m-segment-analysis.png)\
+*Bars show average power in each 100-meter segment, and the line shows the corresponding average split time.*
 
-![Five-stroke and ten-stroke rolling power averages](docs/images/charts/session-rolling-power-average.png)
+![Five-stroke and ten-stroke rolling power averages](docs/images/charts/session-rolling-power-average.png)\
+*Two rolling averages show how power changes across five- and ten-stroke windows.*
 
-![Five-stroke and ten-stroke rolling split averages](docs/images/charts/session-rolling-split-average.png)
+![Five-stroke and ten-stroke rolling split averages](docs/images/charts/session-rolling-split-average.png)\
+*Two rolling averages show how split time changes across five- and ten-stroke windows.*
 
 **Deep Analysis**
 
-![Distribution of strokes by power zone](docs/images/charts/session-power-distribution.png)
+![Distribution of strokes by power zone](docs/images/charts/session-power-distribution.png)\
+*Each bar counts how many strokes fell within a given range of watts.*
 
-![Rhythm distribution by strokes per minute](docs/images/charts/session-rhythm-distribution.png)
+![Rhythm distribution by strokes per minute](docs/images/charts/session-rhythm-distribution.png)\
+*Each bar counts how many strokes occurred at a given stroke rate.*
 
-![Stroke rate vs power](docs/images/charts/session-rate-vs-power.png)
+![Stroke rate vs power](docs/images/charts/session-rate-vs-power.png)\
+*Each dot pairs one stroke's cadence in strokes per minute with its power in watts.*
 
-![Stroke rate vs split](docs/images/charts/session-rate-vs-split.png)
+![Stroke rate vs split](docs/images/charts/session-rate-vs-split.png)\
+*Each dot pairs one stroke's cadence with its split time per 500 meters.*
 
 </details>
 
