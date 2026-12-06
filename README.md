@@ -2,11 +2,17 @@
 
 # Rowing Tracker
 
-An AI-powered web application for tracking rowing workouts with analytics, training plans, motion-capture posture analysis, and achievement tracking. Built for rowers who use SmartRow equipment. This app was completely written by AI.
+A free, open-source web app that turns your SmartRow workout exports into analytics, training plans, posture analysis and achievements. You host it yourself. This app was completely written by AI.
+
+**If you row with a SmartRow:** export your workouts from smartrow.fit as CSV or ZIP and upload them here. You get every session with its stroke-by-stroke data, your trends over time and your personal records in one place.
+
+![Rowing Tracker dashboard with total distance, time, pace and power, streaks and a monthly comparison](docs/user-guide/images/01-dashboard.png)
+
+Rowing Tracker is an independent project. It is not affiliated with, endorsed by or supported by SmartRow or WaterRower.
 
 ## Overview
 
-Rowing Tracker is a modern, AI-powered web app built specifically for rowers who use SmartRow equipment. Workouts are imported either via automated SmartRow.fit sync or manual CSV/ZIP upload, and the app turns them into deep analytics, personalized AI training plans, automated coaching insights, and motion-capture posture analysis. Each rower gets a private workspace with data stored in PostgreSQL (local or Supabase) and isolated by authenticated user.
+Rowing Tracker is a modern, AI-powered web app built specifically for rowers who use SmartRow equipment. You upload the CSV or ZIP export from SmartRow (an automated sync is available as an option), and the app turns your workouts into deep analytics, personalized AI training plans, automated coaching insights, and motion-capture posture analysis. Each rower gets a private workspace with data stored in PostgreSQL (local or Supabase) and isolated by authenticated user.
 
 For a screenshot-based explanation of every module and interactive control, see the [complete user guide](docs/user-guide/README.md).
 
@@ -50,9 +56,9 @@ For a screenshot-based explanation of every module and interactive control, see 
 
 ### Data Import & Sync
 
-- **Automated SmartRow Sync**: One-click sync from `smartrow.fit` directly inside `/sync`. A server-side Playwright session logs in with stored credentials, exports the workouts list (CSV) and the detailed-stroke archive (ZIP), and imports both in a single pass
 - **CSV Drag-and-Drop**: Manual upload of any SmartRow CSV (sessions list or detailed stroke export)
 - **ZIP Batch Import**: Upload the SmartRow archive ZIP to import many detailed-stroke sessions at once with progress reporting
+- **Automated SmartRow Sync (optional, at your own risk)**: One-click sync from `smartrow.fit` directly inside `/sync`. A server-side Playwright session logs in with stored credentials, exports the workouts list (CSV) and the detailed-stroke archive (ZIP), and imports both in a single pass
 - **Duplicate-Safe Imports**: Sessions are deduplicated by `(userId, timestamp, distance)`; existing sessions are updated, not duplicated
 - **Lean Session Loading**: Session lists use `/api/sessions/list` without stroke rows and include `strokeDataCount`; detail pages fetch full stroke data on demand through `/api/sessions?id=<sessionId>`
 - **Last-Sync Timestamp**: SmartRow credentials and the most recent sync time are stored in browser settings (`localStorage`), not in the database.
@@ -198,6 +204,7 @@ For a screenshot-based explanation of every module and interactive control, see 
    - Customize the AI prompts (base, chat, training plan, insights) in Advanced Configuration with one-click "reset to default"
 
 10. **Configure SmartRow Auto-Sync (Optional)**
+    - Read the note under [Importing Your SmartRow Data](#importing-your-smartrow-data) first
     - Go to Settings → SmartRow
     - Enter your `smartrow.fit` email and password (stored per-user in `UserSettings.smartRowSettings`)
     - Visit `/sync` and click **Sync Now** to pull all workouts in one pass
@@ -212,19 +219,21 @@ For a screenshot-based explanation of every module and interactive control, see 
 
 The `/sync` page offers three import paths. All three deduplicate against existing sessions and update changed records in place.
 
-### 1. Automated Sync from smartrow.fit (recommended)
+### 1. Manual CSV Upload
+
+Export your workouts on smartrow.fit, then drag-and-drop the CSV onto `/sync` or click to browse. Both the workouts-list CSV and individual detailed-stroke CSVs are accepted.
+
+### 2. ZIP Batch Upload
+
+Drop the SmartRow archive ZIP onto `/sync` to import many detailed-stroke sessions at once with progress reporting (`ZipProcessProgress`).
+
+### 3. Automated Sync from smartrow.fit (optional, at your own risk)
+
+The sync logs in to smartrow.fit with your own account and downloads the same two export files for you. This project has no permission from SmartRow for automated access. Check SmartRow's terms yourself before you use it. Uploading the files by hand gives you the same data.
 
 1. Save your SmartRow credentials in **Settings → SmartRow**.
 2. Open `/sync` and click **Sync Now**.
 3. The server runs a Playwright session against `https://smartrow.fit/my-workouts/`, downloads the workouts CSV and the detailed-stroke ZIP, and imports both. The `lastSync` timestamp is updated on completion.
-
-### 2. Manual CSV Upload
-
-Drag-and-drop a SmartRow CSV onto `/sync` or click to browse. Both the workouts-list CSV and individual detailed-stroke CSVs are accepted.
-
-### 3. ZIP Batch Upload
-
-Drop the SmartRow archive ZIP onto `/sync` to import many detailed-stroke sessions at once with progress reporting (`ZipProcessProgress`).
 
 ### CSV Format Requirements
 
