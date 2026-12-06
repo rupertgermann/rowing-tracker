@@ -46,6 +46,86 @@ For a screenshot-based explanation of every module and interactive control, see 
 - **Stroke-by-Stroke Analysis**: Stroke data parsed from SmartRow detailed CSVs is persisted with each session, unlocking power/rhythm distributions, stroke-length consistency, technique maps, and a pre-computed `consistencyScore` per session
 - **Personal Records**: Automatic tracking of best times and performances across all distances
 
+#### Analytics charts
+
+![Consistency score over time](docs/images/charts/analytics-consistency-score-over-time.png)
+
+<details>
+<summary>More analytics charts</summary>
+
+**Workout trends**
+
+![Average pace over time](docs/images/charts/analytics-average-pace-over-time.png)
+
+![Average power over time](docs/images/charts/analytics-average-power-over-time.png)
+
+![Stroke rate over time](docs/images/charts/analytics-stroke-rate-over-time.png)
+
+![Energy burned over time](docs/images/charts/analytics-energy-over-time.png)
+
+![Workout duration over time](docs/images/charts/analytics-duration-over-time.png)
+
+![Distance over time across workouts](docs/images/charts/analytics-distance-over-time.png)
+
+**Posture**
+
+![Posture fault frequency with counts for the recorded session](docs/images/charts/analytics-posture-fault-frequency.png)
+
+**Performance correlations**
+
+![Split time over date, colored by stroke rate](docs/images/charts/analytics-split-time-over-date-lower-is-better.png)
+
+![Power vs pace](docs/images/charts/analytics-power-vs-pace.png)
+
+![Stroke rate vs pace](docs/images/charts/analytics-stroke-rate-vs-pace.png)
+
+![Duration vs distance](docs/images/charts/analytics-duration-vs-distance.png)
+
+![Energy vs duration](docs/images/charts/analytics-energy-vs-duration.png)
+
+![Power vs stroke rate](docs/images/charts/analytics-power-vs-stroke-rate.png)
+
+![Distance vs power](docs/images/charts/analytics-distance-vs-power.png)
+
+</details>
+
+#### Session detail charts
+
+![Power and stroke rate over the distance of one workout](docs/images/charts/session-power-and-stroke-rate.png)
+
+<details>
+<summary>More session detail charts</summary>
+
+**Performance Graphs**
+
+![Actual and average split in the pace analysis](docs/images/charts/session-pace-analysis.png)
+
+![Energy expended per stroke](docs/images/charts/session-work-per-stroke.png)
+
+![Boat distance per stroke](docs/images/charts/session-distance-per-stroke.png)
+
+Heart Rate Response appears when the workout includes heart-rate data.
+
+**Segments**
+
+![Average power and split for each 100-meter segment](docs/images/charts/session-100m-segment-analysis.png)
+
+![Five-stroke and ten-stroke rolling power averages](docs/images/charts/session-rolling-power-average.png)
+
+![Five-stroke and ten-stroke rolling split averages](docs/images/charts/session-rolling-split-average.png)
+
+**Deep Analysis**
+
+![Distribution of strokes by power zone](docs/images/charts/session-power-distribution.png)
+
+![Rhythm distribution by strokes per minute](docs/images/charts/session-rhythm-distribution.png)
+
+![Stroke rate vs power](docs/images/charts/session-rate-vs-power.png)
+
+![Stroke rate vs split](docs/images/charts/session-rate-vs-split.png)
+
+</details>
+
 ### 🔐 Multi-User & Authentication
 
 - **Secure Authentication**: Email/password login with email verification (double opt-in)
