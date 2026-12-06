@@ -65,8 +65,6 @@ For a screenshot-based explanation of every module and interactive control, see 
 
 ![Workout duration over time](docs/images/charts/analytics-duration-over-time.png)
 
-![Distance over time across workouts](docs/images/charts/analytics-distance-over-time.png)
-
 **Posture**
 
 ![Posture fault frequency with counts for the recorded session](docs/images/charts/analytics-posture-fault-frequency.png)
@@ -86,6 +84,10 @@ For a screenshot-based explanation of every module and interactive control, see 
 ![Power vs stroke rate](docs/images/charts/analytics-power-vs-stroke-rate.png)
 
 ![Distance vs power](docs/images/charts/analytics-distance-vs-power.png)
+
+**Distance trend**
+
+![Distance over time across workouts](docs/images/charts/analytics-distance-over-time.png)
 
 </details>
 
