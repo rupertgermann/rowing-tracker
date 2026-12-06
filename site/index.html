@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rowing Tracker – Free analytics, coaching and posture analysis for SmartRow rowers</title>
+<meta name="description" content="A free, open-source web app for SmartRow owners. Import your smartrow.fit exports and get stroke-by-stroke analytics, personal records, AI training plans and webcam posture analysis. You host it yourself.">
+<meta property="og:title" content="Rowing Tracker – Your SmartRow workouts, stroke by stroke">
+<meta property="og:description" content="Free and open source. Import your SmartRow exports and get analytics, personal records, training plans and posture analysis. You host it yourself.">
+<meta property="og:url" content="https://rupertgermann.github.io/rowing-tracker/">
+<meta property="og:image" content="https://rupertgermann.github.io/rowing-tracker/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rowing Tracker with AI support, shown on a phone, a tablet and a desktop monitor">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b82f6'/%3E%3Cpath transform='translate(6 6) scale(.833)' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root {
+  --bg: #050712;
+  --panel: #0c1020;
+  --raised: #151b2e;
+  --line: #1f2937;
+  --line-strong: #374151;
+  --text: #f9fafb;
+  --muted: #9ca3af;
+  --accent: #3b82f6;
+  --accent-text: #93c5fd;
+  --on-accent: #fff;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { background: var(--bg); color: var(--text); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+.mono { font: 400 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1, h2 { font-weight: 500; letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(40px, 6.6vw, 84px); }
+h2 { font-size: clamp(32px, 4.6vw, 56px); }
+h3 { font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+.lede { color: var(--muted); font-size: clamp(16px, 1.6vw, 19px); max-width: 62ch; text-wrap: pretty; }
+section { padding: clamp(72px, 10vw, 136px) 0 0; }
+.head { text-align: center; display: grid; gap: 20px; justify-items: center; margin-bottom: 56px; }
+code { font: 400 12px var(--mono); color: var(--accent-text); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 24px; font-size: 15px; font-weight: 500; border: 1px solid var(--line-strong); transition: background .15s, border-color .15s, transform .15s; }
+.btn:hover { background: var(--raised); border-color: var(--muted); }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn.primary:hover { background: #2563eb; border-color: #2563eb; }
+.btn svg { width: 16px; height: 16px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+/* nav */
+.nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; height: 56px; gap: 32px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 400 14px var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.logo { width: 26px; height: 26px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.logo svg { width: 15px; height: 15px; stroke: #fff; }
+.nav nav { display: flex; gap: 22px; margin-left: auto; }
+.nav nav a { color: var(--muted); font-size: 14px; transition: color .15s; }
+.nav nav a:hover { color: var(--text); }
+.nav .btn { height: 34px; padding: 0 14px; font-size: 13px; }
+
+/* hero */
+.hero { padding-top: clamp(56px, 8vw, 104px); position: relative; text-align: center; }
+.hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 720px; z-index: -1;
+  background-image: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px);
+  background-size: 64px 64px; background-position: 50% 0;
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 0, #000 20%, transparent 75%); }
+.hero .wrap { display: grid; gap: 24px; justify-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 24px; }
+.pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.hero .cta { margin-top: 8px; }
+
+.stage { position: relative; width: min(1100px, 100% - 32px); margin: clamp(48px, 6vw, 80px) auto 0; }
+.glow { position: absolute; inset: 4% 6% 10%; z-index: -1; border-radius: 50%; filter: blur(90px); opacity: .45;
+  background: conic-gradient(from 0deg, #3b82f6, #38bdf8 25%, #3b82f6 50%, #1e3a8a 75%, #3b82f6); animation: spin 28s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.frame { border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: 0 40px 120px -40px #000; }
+.frame-bar { display: flex; align-items: center; gap: 16px; padding: 0 14px; height: 44px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.frame-bar .url { text-transform: none; letter-spacing: 0; font-size: 12px; margin-right: auto; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 4px; font: 400 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; transition: color .15s, background .15s; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shots { display: grid; aspect-ratio: 1121 / 889; background: #000; }
+.shots img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; transition: opacity .5s; }
+.shots img.on { opacity: 1; }
+.frame video { display: block; width: 100%; height: auto; background: #000; }
+
+/* stats */
+.stats { padding-top: 0; margin-top: clamp(48px, 6vw, 80px); border-block: 1px solid var(--line); }
+.stats .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 28px 24px; border-left: 1px solid var(--line); display: grid; gap: 6px; }
+.stat:last-child { border-right: 1px solid var(--line); }
+.stat b { font-size: clamp(28px, 3.4vw, 44px); font-weight: 500; letter-spacing: -.03em; line-height: 1; }
+.stat span { color: var(--muted); font-size: 14px; }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 8px; transition: border-color .2s, transform .2s; }
+.card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.card p { color: var(--muted); font-size: 14px; }
+.card .ico { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent); margin-bottom: 6px; }
+.card .ico svg { width: 18px; height: 18px; stroke: var(--accent-text); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.card code { font-size: 11px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.chip { font: 400 11px var(--mono); padding: 3px 9px; border: 1px solid var(--line-strong); border-radius: 24px; color: var(--muted); white-space: nowrap; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* screenshot panels */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: grid; gap: 16px; align-content: start; }
+.panel > p { color: var(--muted); font-size: 14px; margin-top: -8px; }
+.shot { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #000; }
+.feature { display: grid; grid-template-columns: 7fr 5fr; gap: 12px; align-items: start; }
+.feature.flip { grid-template-columns: 5fr 7fr; }
+.feature.flip > :first-child { order: 2; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.list li { padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.list li:first-child { border-top: 0; padding-top: 0; }
+.list li b { display: block; margin-bottom: 2px; color: var(--text); font-weight: 500; font-size: 15px; }
+.note { font-size: 13px; color: var(--muted); padding: 12px 14px; border: 1px solid var(--line-strong); border-left: 2px solid #f59e0b; border-radius: 4px; background: #f59e0b0d; }
+.note b { color: var(--text); font-weight: 500; }
+
+/* spec lists */
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+.specs > div { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: grid; gap: 14px; align-content: start; }
+.specs ul { list-style: none; padding: 0; display: grid; gap: 9px; }
+.specs li { font-size: 14px; color: var(--muted); padding-left: 16px; position: relative; }
+.specs li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 1px; background: var(--accent); }
+.specs a, .panel a.more { color: var(--accent-text); text-decoration: underline; }
+.specs strong { color: var(--text); font-weight: 500; }
+.sub { margin: clamp(40px, 5vw, 64px) 0 20px; display: grid; gap: 6px; }
+.sub h3 { font-size: 22px; letter-spacing: -.02em; }
+.sub p { color: var(--muted); font-size: 15px; max-width: 640px; }
+
+/* chart gallery */
+.gallery-bar { display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+.gallery-bar .tabs { overflow-x: auto; scrollbar-width: none; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.charts[hidden] { display: none; }
+.charts figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; gap: 10px; align-content: start; }
+.charts figure.wide { grid-column: span 2; }
+.charts figure img { border-radius: 3px; width: 100%; }
+.charts figcaption { font-size: 13px; color: var(--muted); padding: 0 4px 4px; }
+.charts figcaption b { display: block; color: var(--text); font-weight: 500; font-size: 14px; margin-bottom: 2px; }
+
+/* explain */
+.explain { display: grid; gap: 0; }
+.explain div { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.explain div:last-child { border-bottom: 0; }
+.explain i { font: 400 11px var(--mono); font-style: normal; color: var(--accent-text); padding-top: 2px; }
+.explain b { display: block; color: var(--text); font-weight: 500; }
+
+/* self-hosted */
+.flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; align-items: stretch; }
+.flow .panel h3 { font-size: 20px; letter-spacing: -.02em; }
+.wire { width: clamp(48px, 12vw, 160px); display: grid; align-content: center; justify-items: center; gap: 10px; position: relative; }
+.wire::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line-strong); }
+.wire::after { content: ""; position: absolute; top: calc(50% - 3px); left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: travel 2.4s linear infinite; }
+@keyframes travel { to { left: calc(100% - 7px); } }
+.wire .mono { background: var(--bg); padding: 2px 8px; position: relative; text-align: center; font-size: 10px; }
+
+/* start */
+.start { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.start > div { display: grid; gap: 20px; justify-items: start; }
+.start .cta { justify-content: flex-start; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 24px; font: 400 13px/2 var(--mono); overflow-x: auto; }
+pre span { color: var(--accent-text); user-select: none; }
+pre em { font-style: normal; color: var(--muted); }
+
+footer { margin-top: clamp(72px, 10vw, 136px); border-top: 1px solid var(--line); padding: 40px 0; }
+footer .wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+footer span.mono { margin-right: auto; }
+footer a.mono { text-transform: none; text-decoration: underline; }
+footer .disclaimer { flex-basis: 100%; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 24px; }
+
+.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s, transform .7s; }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .grid, .grid.three { grid-template-columns: repeat(2, 1fr); }
+  .feature, .feature.flip, .two, .start { grid-template-columns: 1fr; }
+  .feature.flip > :first-child { order: 0; }
+  .flow { grid-template-columns: 1fr; }
+  .wire { width: auto; height: 72px; }
+  .wire::before { left: 50%; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 1px dashed var(--line-strong); }
+  .wire::after { display: none; }
+  .stats .wrap { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(2) { border-right: 1px solid var(--line); }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .nav nav { display: none; }
+  .nav .btn { margin-left: auto; }
+}
+@media (max-width: 560px) {
+  .grid, .grid.three { grid-template-columns: 1fr; }
+  .charts { grid-template-columns: 1fr; }
+  .charts figure.wide { grid-column: auto; }
+  .frame-bar .url { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Icon artwork: Lucide, ISC License. Copyright (c) 2026 Lucide Icons and Contributors. -->
+  <symbol id="logo" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/>
+  </symbol>
+  <symbol id="github" viewBox="0 0 16 16" fill="currentColor">
+    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+  </symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16M7 16l4-8 4 4 4-6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4M22 4h-4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.76-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-cams" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5zM16 9a5 5 0 0 1 0 6M19.4 18.4a9 9 0 0 0 0-12.7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="logo"><svg><use href="#logo"/></svg></span>Rowing Tracker</a>
+    <nav>
+      <a href="#demo">Demo</a>
+      <a href="#import">Import</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#coach">AI coach</a>
+      <a href="#records">Records</a>
+      <a href="#posture">Posture</a>
+      <a href="#self-hosted">Self-hosted</a>
+    </nav>
+    <a class="btn" href="https://github.com/rupertgermann/rowing-tracker"><svg><use href="#github"/></svg>GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="pill mono"><i></i>Free · Open source · Self-hosted</span>
+      <h1>Your SmartRow workouts, stroke by stroke</h1>
+      <p class="lede">Rowing Tracker is a free web app for SmartRow owners. Import your smartrow.fit exports and get detailed analytics, personal records, training plans and webcam posture analysis. You host it yourself, so your data stays with you.</p>
+      <div class="cta">
+        <a class="btn primary" href="#demo"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Watch the demo</a>
+        <a class="btn" href="#start">Get started</a>
+        <a class="btn" href="https://github.com/rupertgermann/rowing-tracker"><svg><use href="#github"/></svg>View on GitHub</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="glow"></div>
+      <div class="frame">
+        <div class="frame-bar">
+          <span class="mono url">localhost:3000</span>
+          <div class="tabs" id="tabs">
+            <button aria-pressed="true">01 Dashboard</button>
+            <button aria-pressed="false">02 Analytics</button>
+            <button aria-pressed="false">03 Session</button>
+            <button aria-pressed="false">04 Records</button>
+            <button aria-pressed="false">05 AI coach</button>
+          </div>
+        </div>
+        <div class="shots" id="shots">
+          <img class="on" src="screens/dashboard.jpg" width="1121" height="889" alt="Dashboard: total distance, time, average pace and power, session count, streaks and a monthly comparison">
+          <img src="screens/analytics.jpg" width="1121" height="889" alt="Performance analytics: chart picker and average pace over time with a 10-session moving average">
+          <img src="screens/session.jpg" width="1516" height="1203" alt="Session details: distance, duration, pace, power, stroke rate, energy, stroke count and stroke length for one workout">
+          <img src="screens/records.jpg" width="1516" height="1203" alt="Personal records for 100 m, 500 m, 1 km and 2 km, plus best power, streak and stroke rate">
+          <img src="screens/coach.jpg" width="1516" height="1203" alt="AI rowing coach explaining a rolling power average chart, with a list of past conversations">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="wrap">
+      <div class="stat"><b>3</b><span>Ways to import: CSV, ZIP or optional sync</span></div>
+      <div class="stat"><b>25+</b><span>Charts for trends and single sessions</span></div>
+      <div class="stat"><b>5</b><span>Posture faults spotted from a side-view webcam</span></div>
+      <div class="stat"><b>€0</b><span>No paid plan. GPL-3.0 licensed</span></div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="mono">00 — Demo</span>
+        <h2>From SmartRow export<br>to posture analysis in 64 seconds</h2>
+        <p class="lede">A screen recording of the app. Upload the CSV from smartrow.fit, look at the dashboard and a session stroke by stroke, then check your posture from a webcam recording. The camera image is not shown, only the tracked skeleton.</p>
+      </div>
+      <div class="frame reveal">
+        <video controls preload="none" poster="rowing-tracker-demo.jpg" width="1920" height="1080">
+          <source src="rowing-tracker-demo.mp4" type="video/mp4">
+          <a href="rowing-tracker-demo.mp4">Download the demo video</a>
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section id="import">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="mono">01 — Import</span>
+        <h2>Bring your SmartRow<br>history in one drop</h2>
+        <p class="lede">Export your workouts on smartrow.fit. Upload the session-list CSV for session summaries, and the detailed ZIP for stroke-by-stroke data.</p>
+      </div>
+      <div class="feature">
+        <div class="panel reveal">
+          <div class="shot"><img src="screens/sync.jpg" width="1560" height="1050" loading="lazy" alt="Sync page with a Sync Now button, a drag-and-drop area for CSV or ZIP files, and export instructions for smartrow.fit"></div>
+        </div>
+        <div class="panel reveal">
+          <ul class="list">
+            <li><b>CSV drag and drop</b>Drop any SmartRow CSV, the workouts list or a detailed stroke export, or click to browse.</li>
+            <li><b>ZIP batch import</b>Drop the SmartRow archive ZIP to import many detailed-stroke sessions at once, with a progress bar.</li>
+            <li><b>No duplicates</b>Sessions are matched by time and distance. Known ones are updated, never added twice, so you can import the same file again.</li>
+            <li><b>Optional automatic sync</b>One click on the sync page logs in to smartrow.fit with your account, downloads both exports and imports them in a single pass.</li>
+          </ul>
+          <p class="note"><b>Automatic sync is at your own risk.</b> This project has no permission from SmartRow for automated access. Check SmartRow's terms before you use it. Uploading the files by hand gives you the same data.</p>
+        </div>
+      </div>
+      <div class="specs">
+        <div class="reveal"><span class="mono">Fast lists</span><ul>
+          <li>Session lists load without stroke rows and show how many strokes each session has.</li>
+          <li>Full stroke data loads only when you open a session.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Sync details</span><ul>
+          <li>The last sync time is kept in your browser settings, not in the database.</li>
+          <li>SmartRow credentials stay in your settings and are only used for the sync.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Learn more</span><ul>
+          <li><a href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/user-guide/09-sync.md">Sync and import guide</a></li>
+          <li><a href="https://github.com/rupertgermann/rowing-tracker#importing-your-smartrow-data">CSV format and required columns</a></li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="analytics">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="mono">02 — Analytics</span>
+        <h2>See what your<br>SmartRow app doesn't show</h2>
+        <p class="lede">Trends across all your sessions, and a deep dive into each one, down to the single stroke.</p>
+      </div>
+      <div class="grid">
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-gauge"/></svg></span>
+          <h3>Dashboard</h3>
+          <p>Distance, time, pace and power at a glance, with volume charts, streaks and a month-by-month comparison.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-chart"/></svg></span>
+          <h3>Advanced analytics</h3>
+          <p>Pace, split trends, stroke rate, consistency score and training adherence, with one shared smoothing control and the same legend on every chart.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-list"/></svg></span>
+          <h3>Sessions list</h3>
+          <p>Browse, filter and sort every workout, with search and distance filters.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-wave"/></svg></span>
+          <h3>Stroke-by-stroke</h3>
+          <p>Stroke data from the detailed export is stored with each session. It drives power and rhythm distributions, stroke-length consistency, technique maps and a consistency score per session.</p>
+        </article>
+      </div>
+      <div class="specs">
+        <div class="reveal"><span class="mono">Session details</span><ul>
+          <li><strong>Overview:</strong> power and stroke rate.</li>
+          <li><strong>Performance graphs:</strong> pace analysis, work per stroke, stroke length, heart rate.</li>
+          <li><strong>Segments:</strong> 100 m and 500 m segment analysis, rolling power and rolling split averages.</li>
+          <li><strong>Deep analysis:</strong> power distribution, rhythm distribution, rate vs power, rate vs split.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Performance correlations</span><ul>
+          <li>Scatter plots of power vs pace, stroke rate vs pace, duration vs distance and energy vs duration.</li>
+          <li>Split time over date is always on, coloured by stroke rate.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Reading the charts</span><ul>
+          <li>Teal dots are single sessions. The orange line is a 10-session moving average.</li>
+          <li>Every chart has an <strong>Explain</strong> button. <a href="#coach">See how it works</a>.</li>
+          <li><a href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/user-guide/02-analytics.md">Analytics guide</a> · <a href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/user-guide/03-sessions.md">Sessions guide</a></li>
+        </ul></div>
+      </div>
+
+      <div class="sub reveal">
+        <h3>The charts</h3>
+        <p>Real screenshots from the app. Heart Rate Response also appears when a workout includes heart-rate data.</p>
+      </div>
+      <div class="gallery-bar reveal">
+        <div class="tabs" id="gallery-tabs">
+          <button aria-pressed="true" aria-controls="g-trends">Workout trends · 8</button>
+          <button aria-pressed="false" aria-controls="g-correlations">Correlations · 7</button>
+          <button aria-pressed="false" aria-controls="g-session">Session detail · 11</button>
+        </div>
+      </div>
+      <div class="charts reveal" id="g-trends">
+        <figure class="wide"><img src="charts/analytics-consistency-score-over-time.jpg" width="1504" height="503" loading="lazy" alt="Consistency score over time"><figcaption><b>Consistency score</b>Stroke consistency per workout on a 0 to 100 scale. Higher means steadier strokes.</figcaption></figure>
+        <figure><img src="charts/analytics-average-pace-over-time.jpg" width="1504" height="479" loading="lazy" alt="Average pace over time"><figcaption><b>Average pace</b>Each workout's average time per 500 m by date. Lower is faster.</figcaption></figure>
+        <figure><img src="charts/analytics-average-power-over-time.jpg" width="1504" height="479" loading="lazy" alt="Average power over time"><figcaption><b>Average power</b>Average watts across workout dates.</figcaption></figure>
+        <figure><img src="charts/analytics-stroke-rate-over-time.jpg" width="1504" height="479" loading="lazy" alt="Stroke rate over time"><figcaption><b>Stroke rate</b>Each workout's average cadence in strokes per minute.</figcaption></figure>
+        <figure><img src="charts/analytics-energy-over-time.jpg" width="1504" height="479" loading="lazy" alt="Energy burned over time"><figcaption><b>Energy</b>Estimated calories burned per workout.</figcaption></figure>
+        <figure><img src="charts/analytics-duration-over-time.jpg" width="1504" height="479" loading="lazy" alt="Workout duration over time"><figcaption><b>Duration</b>Workout duration in minutes by date.</figcaption></figure>
+        <figure><img src="charts/analytics-distance-over-time.jpg" width="1504" height="477" loading="lazy" alt="Distance over time"><figcaption><b>Distance</b>How far you rowed in each workout, ordered by date.</figcaption></figure>
+        <figure class="wide"><img src="charts/analytics-posture-fault-frequency.jpg" width="1504" height="311" loading="lazy" alt="Posture fault frequency"><figcaption><b>Posture fault frequency</b>How often motion capture found each posture fault, per session.</figcaption></figure>
+      </div>
+      <div class="charts" id="g-correlations" hidden>
+        <figure class="wide"><img src="charts/analytics-split-time-over-date-lower-is-better.jpg" width="1504" height="446" loading="lazy" alt="Split time over date, coloured by stroke rate"><figcaption><b>Split time over date</b>Split times by date, each dot coloured by stroke-rate band, with a three-session moving average.</figcaption></figure>
+        <figure><img src="charts/analytics-power-vs-pace.jpg" width="740" height="414" loading="lazy" alt="Power vs pace"><figcaption><b>Power vs pace</b>A workout's average power against its average time per 500 m.</figcaption></figure>
+        <figure><img src="charts/analytics-stroke-rate-vs-pace.jpg" width="740" height="414" loading="lazy" alt="Stroke rate vs pace"><figcaption><b>Stroke rate vs pace</b>Average stroke rate against average time per 500 m.</figcaption></figure>
+        <figure><img src="charts/analytics-duration-vs-distance.jpg" width="740" height="414" loading="lazy" alt="Duration vs distance"><figcaption><b>Duration vs distance</b>How long a workout lasted against the distance rowed.</figcaption></figure>
+        <figure><img src="charts/analytics-energy-vs-duration.jpg" width="740" height="414" loading="lazy" alt="Energy vs duration"><figcaption><b>Energy vs duration</b>Estimated calories burned against workout length.</figcaption></figure>
+        <figure><img src="charts/analytics-power-vs-stroke-rate.jpg" width="740" height="414" loading="lazy" alt="Power vs stroke rate"><figcaption><b>Power vs stroke rate</b>Average stroke rate against average watts.</figcaption></figure>
+        <figure><img src="charts/analytics-distance-vs-power.jpg" width="740" height="414" loading="lazy" alt="Distance vs power"><figcaption><b>Distance vs power</b>Total distance against average power for each workout.</figcaption></figure>
+      </div>
+      <div class="charts" id="g-session" hidden>
+        <figure class="wide"><img src="charts/session-power-and-stroke-rate.jpg" width="1504" height="502" loading="lazy" alt="Power and stroke rate over one workout"><figcaption><b>Power and stroke rate</b>Watts and strokes per minute over the distance rowed.</figcaption></figure>
+        <figure><img src="charts/session-pace-analysis.jpg" width="1504" height="402" loading="lazy" alt="Pace analysis"><figcaption><b>Pace analysis</b>Actual against average split during the workout, per 500 m.</figcaption></figure>
+        <figure><img src="charts/session-work-per-stroke.jpg" width="1504" height="402" loading="lazy" alt="Work per stroke"><figcaption><b>Work per stroke</b>The work done on each stroke, in joules.</figcaption></figure>
+        <figure><img src="charts/session-distance-per-stroke.jpg" width="1504" height="402" loading="lazy" alt="Distance per stroke"><figcaption><b>Stroke length</b>How many meters the boat travelled on each stroke.</figcaption></figure>
+        <figure><img src="charts/session-100m-segment-analysis.jpg" width="1504" height="452" loading="lazy" alt="100 m segment analysis"><figcaption><b>100 m segments</b>Bars show average power per 100 m segment, the line shows the matching split.</figcaption></figure>
+        <figure><img src="charts/session-rolling-power-average.jpg" width="740" height="402" loading="lazy" alt="Rolling power average"><figcaption><b>Rolling power</b>Five- and ten-stroke rolling averages of power.</figcaption></figure>
+        <figure><img src="charts/session-rolling-split-average.jpg" width="740" height="402" loading="lazy" alt="Rolling split average"><figcaption><b>Rolling split</b>Five- and ten-stroke rolling averages of split time.</figcaption></figure>
+        <figure><img src="charts/session-power-distribution.jpg" width="736" height="402" loading="lazy" alt="Power distribution"><figcaption><b>Power distribution</b>How many strokes fell into each power range.</figcaption></figure>
+        <figure><img src="charts/session-rhythm-distribution.jpg" width="736" height="402" loading="lazy" alt="Rhythm distribution"><figcaption><b>Rhythm distribution</b>How many strokes happened at each stroke rate.</figcaption></figure>
+        <figure><img src="charts/session-rate-vs-power.jpg" width="736" height="402" loading="lazy" alt="Stroke rate vs power"><figcaption><b>Rate vs power</b>Each stroke's cadence against its watts.</figcaption></figure>
+        <figure><img src="charts/session-rate-vs-split.jpg" width="736" height="402" loading="lazy" alt="Stroke rate vs split"><figcaption><b>Rate vs split</b>Each stroke's cadence against its split per 500 m.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="coach">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="mono">03 — AI coach</span>
+        <h2>A coach that has<br>read every session</h2>
+        <p class="lede">Optional AI features with your own OpenAI key. The coach knows your workouts, your awards and the documents you give it, and it explains any chart in plain words.</p>
+      </div>
+      <div class="feature">
+        <div class="panel reveal">
+          <div class="shot"><img src="screens/coach.jpg" width="1516" height="1203" loading="lazy" alt="AI coach conversation explaining a rolling power average chart"></div>
+        </div>
+        <div class="panel reveal">
+          <h3>Explain any chart</h3>
+          <p>Click Explain on any chart, on the analytics page or in a session. Every answer has the same three parts.</p>
+          <div class="explain">
+            <div><i>01</i><span><b>Why this chart matters</b>What the chart is good for in practice.</span></div>
+            <div><i>02</i><span><b>What I see in your data</b>Patterns and trends in your numbers.</span></div>
+            <div><i>03</i><span><b>What this means for you</b>What to do next.</span></div>
+          </div>
+          <ul class="list">
+            <li><b>Cached per time range</b>Explanations are stored on the server. "Last 7 days" and "Last 30 days" each get their own analysis.</li>
+            <li><b>Tooltips and back-links</b>Answers show in formatted tooltips, and "Back to chart" takes you from the chat straight to the chart.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid three" style="margin-top:12px">
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-book"/></svg></span>
+          <h3>Coach with memory</h3>
+          <p>Chat with a rowing coach that remembers your conversations, analyses your training data and reads documents you upload, such as PDFs and images.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-sparkles"/></svg></span>
+          <h3>Looks things up itself</h3>
+          <p>The coach calls tools like <code>get_sessions</code>, <code>get_achievements</code> and <code>get_memory_documents</code> to fetch your workouts, streaks, awards and files without you leaving the chat.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-list"/></svg></span>
+          <h3>Organised conversations</h3>
+          <p>Filter chats by type, regular chats or chart explanations, with icons for each and a quick way back to the chart you asked about.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-bell"/></svg></span>
+          <h3>Performance insights</h3>
+          <p>Automatic, data-based insights on your workouts, trends and what to improve, right on the dashboard.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-target"/></svg></span>
+          <h3>Personal context</h3>
+          <p>Describe yourself or pick documents from memory. The app turns that into a note the AI keeps in mind, including health considerations, limits and goals, in the coach, plans and insights.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-sliders"/></svg></span>
+          <h3>Your own prompts</h3>
+          <p>Edit the base, chat, training plan and insights prompts under Settings → Advanced Configuration. Each has a one-click reset to default.</p>
+        </article>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <div class="panel reveal">
+          <h3>Insights page</h3>
+          <p>Browse, filter and archive insights, search the whole archive, and mark each one helpful, not helpful or action taken.</p>
+          <div class="shot"><img src="screens/insights.jpg" width="1520" height="500" loading="lazy" alt="AI Insights page with current and archived insights, search, and helpful, not helpful and took action buttons"></div>
+        </div>
+        <div class="panel reveal">
+          <h3>Pick the model per task</h3>
+          <p>Cloud AI is off until you switch it on. Choose the model, reasoning effort and verbosity for chat, insights and training plans.</p>
+          <div class="shot"><img src="screens/settings-ai.jpg" width="1585" height="1189" loading="lazy" alt="AI settings with cloud AI toggle, posture data sharing tiers, API key field and per-use-case model settings"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plans">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="mono">04 — Training plans</span>
+        <h2>A plan built<br>around your rowing</h2>
+        <p class="lede">Generate a multi-week program from your level, goals and rowing history, or start from a proven template.</p>
+      </div>
+      <div class="feature flip">
+        <div class="panel reveal">
+          <div class="shot"><img src="screens/plans.jpg" width="1520" height="735" loading="lazy" alt="Create training plan form with title, duration in weeks, goals, experience level, training focus and an optional posture goal"></div>
+        </div>
+        <div class="panel reveal">
+          <ul class="list">
+            <li><b>Generated with AI</b>Set a title, length in weeks, goals, experience level and focus. The plan follows your personal context.</li>
+            <li><b>Or use a template</b>Start from a ready-made program instead.</li>
+            <li><b>Weekly structure</b>Each week holds planned workouts with target zones.</li>
+            <li><b>Adherence tracking</b>Planned workouts link to the sessions you actually rowed.</li>
+            <li><b>Posture goal</b>Optionally pick one posture fault to reduce, tracked with linked webcam sessions.</li>
+          </ul>
+          <a class="more" href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/user-guide/06-training-plans.md">Training plans guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="records">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="mono">05 — Records &amp; awards</span>
+        <h2>Every best time,<br>every milestone</h2>
+        <p class="lede">Personal records are tracked automatically across all distances. Awards, streaks and stretch goals give you something to row for.</p>
+      </div>
+      <div class="frame reveal">
+        <img src="screens/records.jpg" width="1516" height="1203" loading="lazy" alt="Personal records page with distance records for 100 m, 500 m, 1 km and 2 km, performance records and consistency records">
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-trophy"/></svg></span>
+          <h3>Awards</h3>
+          <p>Earn awards for session milestones, total distance, streaks, duration, power and pace gains.</p>
+          <div class="chips"><span class="chip">First Splash</span><span class="chip">Century Club</span><span class="chip">Year of Rowing</span><span class="chip on">Million Meter Club</span></div>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-trend"/></svg></span>
+          <h3>Improvement awards</h3>
+          <p>Percentage gains in power and pace against a baseline from your first three valid sessions, up to +100% Double Power.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-flame"/></svg></span>
+          <h3>Streak milestones</h3>
+          <p>A notification each time your daily streak reaches a milestone.</p>
+          <div class="chips"><span class="chip">7</span><span class="chip">14</span><span class="chip">21</span><span class="chip">45</span><span class="chip">60</span><span class="chip on">100 days</span></div>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-flag"/></svg></span>
+          <h3>Stretch goals</h3>
+          <p>Long-term achievements for when the usual ones are done.</p>
+          <div class="chips"><span class="chip">750k m</span><span class="chip">1M m</span><span class="chip">100 hours</span><span class="chip">300 W</span><span class="chip">sub-1:35/500m</span></div>
+        </article>
+      </div>
+      <div class="feature" style="margin-top:12px">
+        <div class="panel reveal">
+          <h3>AI award suggestions</h3>
+          <p>The AI proposes custom awards with clear criteria. Approve one and it is checked against your data automatically from then on.</p>
+          <div class="shot"><img src="screens/award-suggestions.jpg" width="1500" height="650" loading="lazy" alt="AI award suggestions dialog with optional custom instructions and a Generate button"></div>
+        </div>
+        <div class="panel reveal">
+          <ul class="list">
+            <li><b>Stories and art</b>Each unlocked award gets a short AI-written story and an optional generated image, in a colour palette you choose.</li>
+            <li><b>Live notifications</b>An animated overlay shows up the moment a new award unlocks.</li>
+            <li><b>Records that update themselves</b>Best times per distance, best power, best stroke rate, longest streak and best consistency, recalculated with every import.</li>
+          </ul>
+          <a class="more" href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/user-guide/05-personal-records.md">Records and awards guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="posture">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="mono">06 — Posture analysis</span>
+        <h2>A webcam that<br>watches your technique</h2>
+        <p class="lede">Put a webcam beside your rower. Pose tracking runs in your browser, splits the recording into strokes and flags common technique faults. No install, and no video is sent to the cloud by default.</p>
+      </div>
+      <div class="feature">
+        <div class="panel reveal">
+          <div class="shot"><img src="screens/posture-compare.jpg" width="920" height="780" loading="lazy" alt="Side-by-side stroke compare: a fault-heavy stroke and a clean stroke, each with catch and finish skeletons and measured angles, plus a list of all faults"></div>
+        </div>
+        <div class="panel reveal">
+          <h3>Faults it looks for</h3>
+          <p>From a side view, every stroke is checked against five rules. The thresholds are cautious by default and you can change them.</p>
+          <div class="chips"><span class="chip">Rounded back at catch</span><span class="chip">Early arm bend</span><span class="chip">Back opens before legs drive</span><span class="chip">Excessive layback</span><span class="chip">Slow recovery ratio</span></div>
+          <ul class="list">
+            <li><b>Stroke compare</b>Put a fault-heavy stroke next to a clean one, with catch and finish poses and the measured angles.</li>
+            <li><b>Multi-camera extras</b>With the 3D sidecar you also get left-right asymmetry, knee-track deviation and shin angle.</li>
+          </ul>
+          <a class="more" href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/user-guide/08-mocap.md">Posture analysis guide</a>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-camera"/></svg></span>
+          <h3>Browser capture</h3>
+          <p>One webcam, side-left or side-right. MediaPipe pose tracking runs in a web worker, right in the browser.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-cams"/></svg></span>
+          <h3>Multi-camera sidecar</h3>
+          <p>An optional freemocap sidecar on your own machine records true 3D keypoints, with camera count, calibration and accuracy data.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-video"/></svg></span>
+          <h3>Record only</h3>
+          <p>Keep just the video without pose data. These sessions can be analysed once pose data exists.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-target"/></svg></span>
+          <h3>Calibration per session</h3>
+          <p>Browser capture stores a catch and a finish reference pose. Sidecar capture stores its Charuco calibration ID.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-volume"/></svg></span>
+          <h3>Live coaching cues</h3>
+          <p>A cue within a second after each stroke, optionally spoken aloud, with adjustable verbosity.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-link"/></svg></span>
+          <h3>Links to your SmartRow data</h3>
+          <p>When an imported session overlaps a recording by ±2 minutes, the app offers to link them. Strokes then line up with your SmartRow strokes. You can unlink at any time.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-sliders"/></svg></span>
+          <h3>Your thresholds</h3>
+          <p>Change any fault threshold. Your values are kept when the defaults are updated.</p>
+        </article>
+        <article class="card reveal">
+          <span class="ico"><svg><use href="#i-refresh"/></svg></span>
+          <h3>Re-analysis</h3>
+          <p>Run old recordings through the current rules and thresholds again.</p>
+        </article>
+      </div>
+      <div class="specs">
+        <div class="reveal"><span class="mono">What the AI sees</span><ul>
+          <li>By default, only a summary of posture faults.</li>
+          <li>Per-stroke metrics are shared only if you opt in.</li>
+          <li>Raw pose frames never go to a cloud AI.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Under the hood</span><ul>
+          <li>Side-view captures mark metrics that need several cameras as <code>requires-multi-cam</code> instead of guessing them.</li>
+          <li>Pose data is a versioned binary stream uploaded in chunks: 2D frames from the browser, 3D millimetre frames from the sidecar.</li>
+          <li>Each recording moves through capturing, analysing and ready, with guarded steps for finalize, link, unlink and re-analysis.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Strokes and storage</span><ul>
+          <li>Strokes are first segmented from the pose data. Linking a SmartRow session re-segments them to match its stroke data.</li>
+          <li>Video and pose data are stored side by side, on local disk or Vercel Blob, in ordered chunks.</li>
+          <li><a href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/sidecar-local-setup.md">Set up the multi-camera sidecar</a></li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="self-hosted">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="mono">07 — Self-hosted</span>
+        <h2>Your server,<br>your rowing data</h2>
+        <p class="lede">There is no hosted version and no paid plan. You run Rowing Tracker on your own machine or server, and each rower gets a private workspace.</p>
+      </div>
+      <div class="flow reveal">
+        <div class="panel">
+          <span class="mono">Your installation</span>
+          <h3>Stored where you run it</h3>
+          <ul class="list">
+            <li><b>Workouts, plans, awards, posture data</b>PostgreSQL, local with Docker or on Supabase, isolated by user.</li>
+            <li><b>Uploads</b>Award images and memory documents on disk. Webcam video and pose data on disk or Vercel Blob.</li>
+            <li><b>Your AI key</b>Kept in your browser settings.</li>
+          </ul>
+        </div>
+        <div class="wire" aria-hidden="true"><span class="mono">Only if<br>you opt in</span></div>
+        <div class="panel">
+          <span class="mono">Optional</span>
+          <h3>Cloud AI with your key</h3>
+          <ul class="list">
+            <li><b>Off by default</b>Cloud AI, including award stories, is disabled until you enable it in a personal install.</li>
+            <li><b>OpenAI, your own key</b>Chat, insights, training plans, chart explanations and award art.</li>
+            <li><b>Posture privacy</b>A fault summary by default, per-stroke metrics on opt-in, raw frames never.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="specs">
+        <div class="reveal"><span class="mono">Accounts</span><ul>
+          <li>Email and password login with email verification (double opt-in).</li>
+          <li>Passwordless magic link login by email.</li>
+          <li>Optional Google sign-in, when configured.</li>
+          <li>A profile page to change your password and details.</li>
+          <li>Each user's data is fully isolated and private.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Data &amp; storage</span><ul>
+          <li>PostgreSQL via Prisma, with full ACID guarantees.</li>
+          <li>Local development with Docker PostgreSQL and Mailpit for email.</li>
+          <li>Supabase (pooler and direct URL) for production.</li>
+          <li>Memory system: upload PDFs and images for the AI. Needs persistent disk storage.</li>
+          <li>Session caches refresh automatically after every import or change.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Privacy</span><ul>
+          <li>Passwords hashed with bcrypt. JWT sessions.</li>
+          <li>Workout data, webcam video and pose data are scoped to your user and never shared with other users.</li>
+          <li>Delete your account, or export a JSON summary of it.</li>
+          <li>Database and disk encryption depend on how you deploy.</li>
+        </ul></div>
+        <div class="reveal"><span class="mono">Everyday use</span><ul>
+          <li>Dark theme, easy on the eyes after a workout.</li>
+          <li>Works on desktop, tablet and phone.</li>
+          <li>Some previously loaded data is read from browser caches. Logins, imports, saves and AI need a connection.</li>
+          <li>AI explanations in formatted tooltips with smooth scrolling.</li>
+          <li>"Back to chart" links scroll you straight to the chart a chat is about.</li>
+        </ul></div>
+      </div>
+      <div class="sub reveal">
+        <h3>Built with</h3>
+        <div class="chips"><span class="chip">Next.js 16</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Tailwind CSS 4</span><span class="chip">shadcn/ui</span><span class="chip">Recharts</span><span class="chip">PostgreSQL</span><span class="chip">Prisma 7</span><span class="chip">NextAuth.js</span><span class="chip">MediaPipe Pose</span><span class="chip">OpenAI API</span><span class="chip">Playwright</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap start reveal">
+      <div>
+        <span class="mono">08 — Start</span>
+        <h2>Run it yourself</h2>
+        <p class="lede">Needs Node.js 24 or newer and Docker. Then register an account, import your SmartRow export, and optionally add an OpenAI key in Settings.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/rupertgermann/rowing-tracker#quick-start">Setup guide</a>
+          <a class="btn" href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/user-guide/README.md">User guide</a>
+        </div>
+      </div>
+      <pre><span>$ </span>git clone https://github.com/rupertgermann/rowing-tracker
+<span>$ </span>cd rowing-tracker
+<span>$ </span>npm install
+<span>$ </span>cp .env.example .env  <em># then edit it</em>
+<span>$ </span>npm run db:start
+<span>$ </span>npm run db:migrate
+<span>$ </span>npm run dev</pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="logo"><svg><use href="#logo"/></svg></span>Rowing Tracker</a>
+    <span class="mono">GPL-3.0 · No paid plan</span>
+    <a class="mono" href="https://github.com/rupertgermann/rowing-tracker/blob/main/docs/user-guide/README.md">User guide</a>
+    <a class="btn primary" href="#start">Get started</a>
+    <a class="btn" href="https://github.com/rupertgermann/rowing-tracker"><svg><use href="#github"/></svg>View on GitHub</a>
+    <p class="disclaimer">Rowing Tracker is an independent project. It is not affiliated with, endorsed by or supported by SmartRow or WaterRower.</p>
+  </div>
+</footer>
+
+<script>
+// Hero screenshots: rotate until the visitor picks a tab.
+const tabs = [...document.querySelectorAll('#tabs button')]
+const shots = [...document.querySelectorAll('#shots img')]
+function show(n) {
+  tabs.forEach((t, i) => t.setAttribute('aria-pressed', i === n))
+  shots.forEach((s, i) => s.classList.toggle('on', i === n))
+}
+let current = 0
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const rotation = still ? 0 : setInterval(() => show(current = (current + 1) % tabs.length), 4500)
+tabs.forEach((t, i) => t.addEventListener('click', () => { clearInterval(rotation); show(current = i) }))
+
+// Chart gallery tabs.
+const galleryTabs = [...document.querySelectorAll('#gallery-tabs button')]
+galleryTabs.forEach(t => t.addEventListener('click', () => galleryTabs.forEach(o => {
+  o.setAttribute('aria-pressed', o === t)
+  document.getElementById(o.getAttribute('aria-controls')).hidden = o !== t
+})))
+
+const seen = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) }
+}, { threshold: 0.15 })
+document.querySelectorAll('.reveal').forEach(el => seen.observe(el))
+</script>
+</body>
+</html>
