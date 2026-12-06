@@ -71,7 +71,7 @@ code { font: 400 12px var(--mono); color: var(--accent-text); }
 .nav .btn { height: 34px; padding: 0 14px; font-size: 13px; }
 
 /* hero */
-.hero { padding-top: clamp(56px, 8vw, 104px); position: relative; text-align: center; }
+.hero { padding-top: clamp(16px, 3vw, 40px); position: relative; text-align: center; }
 .hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 720px; z-index: -1;
   background-image: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px);
   background-size: 64px 64px; background-position: 50% 0;
@@ -80,6 +80,11 @@ code { font: 400 12px var(--mono); color: var(--accent-text); }
 .pill { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 24px; }
 .pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 .hero .cta { margin-top: 8px; }
+.banner { display: block; width: min(1400px, 100%); height: auto; margin: 0 auto clamp(24px, 4vw, 48px);
+  --fade-x: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  --fade-y: linear-gradient(transparent, #000 12%, #000 85%, transparent);
+  -webkit-mask-image: var(--fade-x), var(--fade-y); -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y); mask-composite: intersect; }
 
 .stage { position: relative; width: min(1100px, 100% - 32px); margin: clamp(48px, 6vw, 80px) auto 0; }
 .glow { position: absolute; inset: 4% 6% 10%; z-index: -1; border-radius: 50%; filter: blur(90px); opacity: .45;
@@ -270,6 +275,7 @@ footer .disclaimer { flex-basis: 100%; color: var(--muted); font-size: 13px; bor
 
 <main id="top">
   <section class="hero">
+    <img class="banner" src="header.jpg" width="3072" height="1120" alt="Rowing Tracker with AI Support: the dashboard, the split time chart and the posture comparison">
     <div class="wrap">
       <span class="pill mono"><i></i>Free · Open source · Self-hosted</span>
       <h1>Your SmartRow workouts, stroke by stroke</h1>
