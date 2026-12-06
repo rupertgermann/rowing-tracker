@@ -4,7 +4,7 @@
 
 A free, open-source web app that turns your SmartRow workout exports into analytics, training plans, posture analysis and achievements. You host it yourself. This app was completely written by AI.
 
-**If you row with a SmartRow:** export your workouts from smartrow.fit as CSV or ZIP and upload them here. You get every session with its stroke-by-stroke data, your trends over time and your personal records in one place.
+If you row with a SmartRow, export your workouts from smartrow.fit. Upload the session-list CSV to import session summaries. For stroke-by-stroke data, upload the detailed ZIP. You can track your trends and personal records in one place.
 
 ![Rowing Tracker dashboard with total distance, time, pace and power, streaks and a monthly comparison](docs/user-guide/images/01-dashboard.png)
 
