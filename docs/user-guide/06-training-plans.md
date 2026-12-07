@@ -26,7 +26,7 @@ Training Plans creates and tracks multi-week rowing programs. One plan can be ac
 
 | Control or active element | What it does | State or caution |
 | --- | --- | --- |
-| Analyze Progress | Prepares the active plan and adherence context and opens a Plan Analysis conversation in AI Coach. | **Writes a conversation when AI is configured.** The current account was redirected to the AI-not-configured state. |
+| Analyze Progress | Prepares the active plan and adherence context and opens a Plan Analysis conversation in AI Coach. | **Writes a conversation when AI is configured.** |
 | History icon | Opens saved plan-analysis conversations for this plan. | Icon-only in the current UI. |
 | Posture goal selector + Set Goal | Adds or changes the fault target tracked with linked mocap sessions. | **Writes data.** Set Goal is disabled until a fault is selected. |
 | Remove posture goal | Removes the active plan's technique target. | **Destructive to that goal.** Shown only when a posture goal exists. |

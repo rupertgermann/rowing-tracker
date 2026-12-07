@@ -17,7 +17,7 @@ Browser access is restricted to `http://localhost:3000`. If the app uses another
 host or port, start the sidecar with `--app-origin http://127.0.0.1:3001`, using
 the exact origin shown in your browser's address bar.
 
-The optional `sidecar[freemocap]` extra follows current FreeMoCap releases and
+The optional `sidecar[freemocap]` extra installs FreeMoCap 1.8 or later within major version 1 and
 requires Python 3.10 through 3.12. Synthetic mode and recorded-data mode can run
 without that extra.
 
@@ -68,7 +68,7 @@ curl http://localhost:8765/health
 
 Recorded-data mode streams FreeMoCap-style 3D output through the same live
 sidecar contract. This is useful for validating the Rowing Tracker integration
-against real `world-mm-3d` coordinates before a live camera runtime is wired in.
+against recorded `world-mm-3d` coordinates without a live camera rig.
 
 ```bash
 rowing-tracker-sidecar \
@@ -166,7 +166,7 @@ provider-owned runtime code until upstream exposes a stable live API.
 2. Start Rowing Tracker with `npm run dev`.
 3. Open `http://localhost:3000/mocap`.
 4. Check **Multi-camera sidecar**.
-5. Wait for `Sidecar ready - 3 cameras, 30 fps`.
+5. Wait for **Sidecar ready** and check the reported camera count and frame rate.
 6. Click **Start sidecar capture**.
 7. Row the session.
 8. Click **Stop** and open **View replay**.
@@ -174,47 +174,9 @@ provider-owned runtime code until upstream exposes a stable live API.
 Sidecar capture skips browser catch/finish calibration. Calibration traceability
 comes from the sidecar's `calibrationId`.
 
-## Local sidecar contract
+## Checking compatibility
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| `GET` | `/health` | Report readiness, fps, camera count, schema version, source, calibration id, and diagnostics |
-| `POST` | `/session/start` | Arm capture and return `{ sessionId, calibrationId }` |
-| `POST` | `/session/stop` | Stop capture and flush/close the stream |
-| `WS` | `/pose-stream` | Stream one schema-v2 `sidecar-3d` keypoint frame per message |
-
-If `/session/start` refuses capture with `409`, the response repeats the
-readiness fields from `/health`: `status`, `fps`, `cameras`, `schemaVersion`,
-`contractVersion`, `sidecarVersion`, `source`, `calibrationId`, and
-`diagnostics`. Use that body in logs and bug reports; it is the source of truth
-for why the sidecar would not arm capture.
-
-The app also proxies lifecycle calls through:
-
-| Method | Path | Purpose |
-|--------|------|---------|
-| `POST` | `/api/mocap/sessions/:id/sidecar/connect` | Verify sidecar health and arm capture |
-| `GET` | `/api/mocap/sessions/:id/sidecar/status` | Proxy sidecar health |
-| `POST` | `/api/mocap/sessions/:id/sidecar/stop` | Stop the sidecar session |
-
-All app routes require an authenticated session and an owned `MocapSession`.
-`connect` also requires the app-side session to be in `capturing` status, the
-sidecar schema to match `keypointSchemaVersion = 2`, and the sidecar contract to
-match `contractVersion = 1`.
-
-## Version compatibility
-
-`/health` reports both the frame schema and sidecar package contract:
-
-- `schemaVersion`: pose-frame payload schema. Rowing Tracker currently accepts
-  only `2` for `sidecar-3d`.
-- `contractVersion`: HTTP/WebSocket contract version. Rowing Tracker currently
-  accepts only `1`.
-- `sidecarVersion`: installed Python package version, stored in new app-side
-  captures as part of `captureModelVersion`.
-
-If any of these fields are missing or incompatible, the app refuses capture
-before the Start button is enabled.
+`GET /health` must report `ready`, frame schema 2, contract version 1 and a sidecar package version. If starting capture returns HTTP 409, read the readiness diagnostics in the response. The app's connect, status and stop routes are scoped to the signed-in rower's capture. [Wire messages, versions and coordinate conventions](adr/0005-freemocap-sidecar-contract.md)
 
 ## Troubleshooting
 
@@ -251,25 +213,10 @@ hardware is unavailable.
 
 ## Privacy and licensing
 
-The sidecar binds to `127.0.0.1` by default and makes no cloud calls. Raw video,
-raw keypoints, and reconstructed body geometry stay local unless the user later
-chooses separate Rowing Tracker sharing settings.
+The sidecar binds to loopback by default. Rowing Tracker saves captures in the app's configured storage. Both OpenAI sharing settings exclude raw video and landmark coordinates. Opting in to detailed sharing can include per-stroke angles and the recovery-to-drive ratio. [OpenAI payload policy](adr/0004-cloud-ai-mocap-payload-tiers.md)
 
-FreeMoCap is AGPL-licensed. Keep it as a separate local process and document the
-dependency boundary before distributing bundled artifacts.
+The Rowing Tracker sidecar uses [GPL-3.0-only](../sidecar/LICENSE). Its optional Python dependency FreeMoCap is a separate project licensed under [AGPLv3](https://github.com/freemocap/freemocap/blob/main/LICENSE).
 
-## Tests
+## Testing the integration
 
-```bash
-npm run test:sidecar
-npx tsx --test tests/sidecarCliContract.test.ts
-npx tsx --test tests/sidecarPackageInstall.test.ts
-npx tsx --test tests/sidecarTracer.test.ts
-npx tsx --test tests/freemocapSidecarSource.test.ts
-npx tsx --test tests/sidecarMockContract.test.ts
-npm run test:e2e -- tests/e2e/mocap-capture.spec.ts
-```
-
-The GitHub Actions `Sidecar release gate` workflow runs the install/startup
-check and `npm run test:sidecar` for PRs that touch the sidecar contract,
-package, app-side sidecar client, or focused sidecar tests.
+Run `npm run test:sidecar` for the package, CLI, source adapter and synthetic contract checks. The [mock provider](../tests/helpers/testSidecarMock.ts) provides complete sample frames. The [browser capture test](../tests/e2e/mocap-capture.spec.ts) exercises the UI. The [real-rig smoke procedure](sidecar-hardware-smoke.md) covers hardware qualification.

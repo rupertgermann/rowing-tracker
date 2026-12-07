@@ -55,9 +55,9 @@ A timestamped sequence of keypoint frames with confidence values, produced by a 
 
 **v1 shape (`keypointSchemaVersion: 1`):** 2D side-view keypoints — `{x, y, confidence}` per keypoint, normalized [0,1] image-relative coordinates. `coordinateSpace: "normalized-2d"`. Browser path only.
 
-**v2 shape (`keypointSchemaVersion: 2`):** 3D world-space keypoints — `{x, y, z, confidence}` per keypoint, units in millimeters. `coordinateSpace: "world-mm-3d"`. Sidecar path only (see ADR-0005). Blob header adds `cameraCount` and `calibrationId`. v1 blobs remain readable — the reader branches on `keypointSchemaVersion`. All v1 fault rules ignore `z` and work on `{x, y}` projection for both versions.
+**v2 shape (`keypointSchemaVersion: 2`)** — the sidecar sends 33 landmarks with x, y and z in millimeters and a confidence value per landmark. The camera count and `world-mm-3d` coordinate space are recorded in the binary header. A reprojection error above 50 mm becomes a frame quality flag. The 2D rules project world z and y into the rowing side view. [Sidecar coordinates and projection](docs/adr/0005-freemocap-sidecar-contract.md)
 
-33 BlazePose landmarks; 13 are rowing-relevant (nose, shoulders, elbows, wrists, hips, knees, ankles). The rest are captured but unused. Confidence = MediaPipe visibility [0,1]. v2 adds `reprojectionErrorMm` quality field (triangulation accuracy).
+Both versions use 33 BlazePose landmarks. `MocapSession.poseStreamPath` points to the logical binary stream. Its fixed frame size allows indexed reads. [Pose stream storage](docs/adr/0001-pose-frame-stream-as-binary-blob.md)
 
 ### PostureFault (v1 catalog)
 
@@ -99,6 +99,4 @@ Two distinct calibration concepts — do not conflate:
 
 **Browser comparison metrics:** `catchReferenceDeltaDeg` and `finishReferenceDeltaDeg` subtract the reference torso back angle from the corresponding stroke angle, in degrees, using the same near-side shoulder/hip angle to horizontal as the absolute metrics. Positive means more upright; negative means less upright. Each phase is independent. Missing, mismatched-perspective, non-finite, coincident shoulder/hip, or low-confidence (<0.25) references are unavailable. Browser comparisons do not apply to sidecar captures. Live completed-stroke and replay panels display these differences; fault severity continues to use absolute angles. Known synthetic reference poses verify arithmetic and persistence; representative real recordings still need qualification before these comparisons can be relied on for coaching.
 
-**Sidecar Charuco calibration** — a multi-camera extrinsic calibration using a Charuco board. Establishes shared 3D world-space coordinate frame across cameras. Owned and executed by the freemocap sidecar, not by the app. The app stores `calibrationId` (UUID) in `MocapSession` for traceability, but does not own the calibration workflow. Charuco calibration is reusable across sessions as long as cameras don't move; users re-run it when the rig changes.
-
-**Storage:** persisted as one binary blob per `MocapSession`, alongside the video file (see ADR-0001). Not a Postgres table. The `MocapSession` row points at it via `poseStreamPath`. Blob header carries `fps`, `keypointSchemaVersion`, `frameCount`, `coordinateSpace`, and (v2 only) `calibrationId`, `cameraCount`. Random access by frame index = byte-range read.
+**Sidecar calibration** establishes a shared world-space frame across cameras. The live provider owns the rig calibration, for example with a ChArUco board. The app records the provider’s calibration identifier on `MocapSession` when supplied. Recalibrate when the rig changes. [Local sidecar setup](docs/sidecar-local-setup.md)

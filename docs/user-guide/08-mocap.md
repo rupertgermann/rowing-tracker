@@ -2,7 +2,7 @@
 
 Routes: `/mocap`, `/mocap/sessions`, `/mocap/sessions/[id]`
 
-Mocap records a side view of an indoor-rowing stroke, derives pose landmarks and technique faults, and can link the result to a rowing session. Camera access is requested only when calibration starts.
+Use a single webcam for side-view posture analysis or video-only recording. An optional local sidecar can supply multi-camera 3D data. A pose-backed capture can be linked to a rowing workout.
 
 ![The motion-capture setup screen before camera permission is requested](images/08-mocap.png)
 
@@ -12,13 +12,13 @@ Mocap records a side view of an indoor-rowing stroke, derives pose landmarks and
 | --- | --- | --- |
 | View sessions | Opens the Mocap session library. | Read-only navigation. |
 | Perspective: side-right / side-left | Identifies which side of the rower faces the camera so joint geometry is interpreted correctly. | Set this before calibration. |
-| Record-only mode | Records video without pose analysis. | Record-only recordings cannot later be assigned for pose-backed analysis. |
+| Record-only mode | Selects video-only recording, which skips the catch and finish reference poses. | The browser asks for camera access at start. The resulting video cannot be assigned to a workout for pose analysis. |
 | Audio cues | Enables spoken technique cues during capture. | Uses the cue detail selected below. |
-| Multi-camera sidecar | Enables the supported secondary-camera workflow. | Conditional on browser/device support. |
+| Multi-camera sidecar | Uses the local 3D service and its calibration. | Start the [sidecar](../sidecar-local-setup.md) and wait for **Sidecar ready**. |
 | Cues: Quiet / Verbose | Selects concise or detailed live feedback. | Also configurable in Mocap Settings. |
-| Start Calibration | Requests camera access and starts the calibration workflow. | The browser must grant camera permission. No camera was opened for this guide. |
+| Start Calibration | Requests camera access and starts the calibration workflow. | Applies to browser pose capture. |
 
-During calibration, the setup control is replaced by **Capture catch**, **Capture finish**, and **Recalibrate**. A valid catch and finish unlock **Start mocap session** (or the record-only/sidecar equivalent). During a recording, **Stop** ends capture; while processing, the button shows **Finalising** and is disabled.
+For browser pose, select **Start Calibration**, grant webcam access and capture the catch and finish positions. Once framing and both references are ready, choose **Start mocap session**. For video only, select **Start video recording**. For the ready sidecar, select **Start sidecar capture**. **Stop** ends the recording and starts finalization.
 
 The status panel exposes the capture state, worker state, received frames, frame rate, average confidence, detected keypoints, and quality flags. A live cue can be closed with **Dismiss cue**. When processing finishes, **View replay** opens the result and **All sessions** opens the library.
 

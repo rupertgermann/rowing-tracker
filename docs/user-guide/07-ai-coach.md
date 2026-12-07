@@ -2,7 +2,7 @@
 
 Route: `/chat`
 
-AI Coach combines normal conversations, chart explanations, plan analyses, and insight discussions. AI was configured during the new capture, with an existing chart explanation selected so the conversation controls, ordinary training metrics, and generated analysis are visible. Direct account identifiers and one health-context phrase are masked; private document contents remain outside the frame.
+AI Coach brings together conversations, chart explanations, plan analyses and insight discussions. To send a request, first [enable cloud AI and save your personal OpenAI key](11-settings.md#ai-settings).
 
 ![AI Coach with a live chart-explanation conversation and memory count](images/07-ai-coach.png)
 
@@ -49,7 +49,7 @@ When AI is configured and a conversation is selected, the main panel shows messa
 | View extracted text | Opens the text or generated description stored for a document. | Read-only. |
 | Preview document | Opens the stored user file preview. | User documents only. |
 | Delete document | Opens confirmation and removes the memory entry/file. | **Destructive.** |
-| Export | Downloads the complete memory backup. | May contain sensitive information; store it securely. |
+| Export | Downloads a JSON list of memory documents and embeds available user-file contents. | May contain sensitive information; store it securely. |
 | Close / backdrop | Closes the slide-out panel. | Does not detach documents already added to the composer. |
 
 The **Configure AI** link opens the AI Settings category. Chart Explain, insight Discuss, and plan Analyze Progress all arrive here with a prepared category and prompt.

@@ -13,17 +13,7 @@ Issues and specs for `rupertgermann/rowing-tracker` live in GitHub Issues. Use `
 
 Verify the target with `gh repo view --json nameWithOwner` before filing an issue from a fork.
 
-## Pull requests as a triage surface
-
-**PRs as a request surface: no.**
-
-## When a skill says "publish to the issue tracker"
-
-Create a GitHub issue.
-
-## When a skill says "fetch the relevant ticket"
-
-Run the read command under Conventions.
+Use issues for incoming requests and specs. Use pull requests to review implementation.
 
 ## Wayfinding operations
 

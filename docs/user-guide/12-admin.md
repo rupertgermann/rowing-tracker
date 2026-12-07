@@ -2,9 +2,9 @@
 
 Route: `/admin`
 
-Admin Dashboard is available only to administrator accounts. Non-admin users are redirected to the Dashboard. Names, email addresses, and account IDs are masked in the screenshot; roles, verification states, activity totals, creation dates, and action controls remain visible.
+Administrators can use this page to manage user accounts. Other users are redirected to the Dashboard.
 
-![The Admin Dashboard with user identity columns masked and operational columns visible](images/12-admin.png)
+![Admin Dashboard with user identity columns masked](images/12-admin.png)
 
 ## User table
 
@@ -24,7 +24,7 @@ The three action buttons currently use icons without visible text: key, user-wit
 
 | Control | What it does | State or caution |
 | --- | --- | --- |
-| Key: Reset Password | Opens a dialog for an administrator to set a password of at least eight characters. Reset Password saves; Cancel closes without saving. | **Security-sensitive write.** |
+| Key: Reset Password | Opens a dialog for an administrator to set a password of at least eight characters. Reset Password saves; Cancel closes without saving. | After reset, the user's existing sessions require a new sign-in on their next protected request. |
 | User-with-cog: Toggle role | Promotes a user to admin or demotes an admin to user after browser confirmation. | **Permission change.** Disabled for the signed-in administrator's own row. |
 | Trash: Delete user | Deletes the account and all associated data after browser confirmation. | **Destructive and irreversible.** Disabled for admins and for the signed-in account. |
 

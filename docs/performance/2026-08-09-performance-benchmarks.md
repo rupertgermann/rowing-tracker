@@ -53,23 +53,3 @@ The replacement uses an ordered time index with successor/predecessor disjoint
 sets, plus a linear insertion scan for chronological pose data. It retains a
 binary-search fallback for non-chronological inputs. A deterministic 100-case
 differential test preserves the previous greedy matching and tie behavior.
-
-## Measured next candidates
-
-The following were diagnosed against the local 1,000-session account but were
-not changed in this pass because they need separate route-level benchmarks or a
-product decision about semantics:
-
-- `/api/data-usage` materialized 57.8 MB and took about 916 ms across database
-  loading, JSON serialization, and encoding. A database-side physical-size
-  aggregate took 31.6 ms, but reports a different definition of "size."
-- `/api/analytics` spent 77.5 ms transforming 1,000 rows, dominated by repeated
-  locale date formatting. Reusing one formatter and one pass measured 1.4 ms
-  with byte-identical output in a diagnostic harness.
-- Session-list cache validation returned 522,679 bytes in 23.36 ms when callers
-  needed only revision and count; the narrow query was 35 bytes in 1.14 ms.
-- A 25-session import performs 50 serial duplicate lookups before its writes.
-  One batched prefetch measured 1.59 ms versus 30.7 ms for those lookups.
-- Insight cards appear to trigger per-card insight and chat reads, and mocap
-  capture pushes frame-rate updates through React state. Both need browser-level
-  request/commit benchmarks before changing behavior.

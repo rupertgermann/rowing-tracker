@@ -13,30 +13,36 @@ The left category buttons switch the visible card. **Reset Category** restores e
 | Control | What it does |
 | --- | --- |
 | Theme: Light / Dark / System | Selects the app color scheme. System follows the operating-system preference. |
-| Light mode brightness | Adjusts the light-theme background intensity. It is disabled outside Light mode. |
-| Units: Metric / Imperial | Changes displayed units across the app. |
+| Light mode brightness | Adjusts the light-theme background intensity. It takes effect in light mode. |
+| Units: Metric / Imperial | Saves the preferred units. Session and Analytics distances still display in meters or kilometers. |
 | Date format | Selects MM/DD/YYYY, DD/MM/YYYY, or YYYY-MM-DD. |
 | Time format | Selects 12-hour or 24-hour time. |
-| Language | Selects English, Español, Français, or Deutsch. |
-| Default chart type | Selects Line, Bar, or Area for supported charts. |
-| Enable animations | Enables or suppresses interface animation. |
+| Language | Saves a preferred language. The built-in interface uses English labels. |
+| Default chart type | Saves a preferred chart type. Individual charts have their own display controls. |
+| Enable animations | Saves the animation preference. |
 | Show default prompt suggestions | Controls built-in AI Coach suggestions. |
 | Custom prompt suggestions | Saves one custom suggestion per line for AI Coach. |
 
 ## Data Management
 
-![Data Management settings with live storage totals and credential placeholders](images/11-settings-data-management.png)
+![Account summary and settings download controls in Data Management](images/11-settings-data-management.png)
 
-| Control or active element | What it does | State or caution |
+### Downloads
+
+| Control | Contents | How to use the file |
 | --- | --- | --- |
-| Storage usage | Reports the browser storage used by tracked local datasets. | Informational. |
-| SmartRow email / password | Stores credentials used by Sync Now. | Sensitive data; the eye button reveals/hides the password. |
-| Export Settings | Downloads a JSON settings backup. | May include private configuration; store it securely. |
-| Import Settings | Loads a compatible settings JSON file. | **Writes settings.** |
-| Clear Sessions | Permanently deletes saved rowing sessions after confirmation. | **Destructive.** |
-| Clear Chat History | Permanently deletes AI conversations after confirmation. | **Destructive.** |
-| Clear Training Plans | Permanently deletes training plans after confirmation. | **Destructive.** |
-| Clear Insights Archive | Permanently deletes archived AI insights after confirmation. | **Destructive.** |
+| Download account summary (JSON) | Server-saved profile, workouts, selected stroke fields and other listed records. Credentials, original files and MoCap recordings are excluded. | Use it to inspect your account data. It cannot restore an account. [Included and excluded fields](../account-summary-export.md) |
+| Export Settings | The current browser settings as plain JSON. This can include your OpenAI API key, SmartRow email and password, and personal AI context. | Keep the file private. **Import Settings** applies a compatible settings file to this browser. |
+
+### Storage and clearing data
+
+| Control | Effect |
+| --- | --- |
+| Storage Usage | Shows the app server's estimate for the listed data. If that request fails, the screen falls back to a browser-storage estimate. |
+| SmartRow email / password | Saves your portal credentials in this browser. Selecting **Sync Now** sends them to your Rowing Tracker server, which uses them to sign in to SmartRow and download your exports. |
+| Clear Sessions | Clears the workout list held in this browser. Workouts saved on the server can load again. To delete a saved workout, use **Delete** in its [session detail](03-sessions.md#session-detail). |
+| Clear Chat History / Clear Training Plans | Removes local browser entries for that category. Server-saved conversations and plans remain available when reloaded. |
+| Clear Insights Archive | Deletes archived insights from the account after confirmation. The current batch is kept. |
 
 ## Training
 
@@ -47,63 +53,49 @@ The left category buttons switch the visible card. **Reset Category** restores e
 | Heart-rate Zone 1–5 minimum/maximum | Defines the five displayed training intensity ranges. |
 | Weekly goal type | Uses Sessions, Distance, or Duration as the weekly target unit. |
 | Weekly target | Sets the numeric goal for the chosen type. |
-| Rest Day Alerts | Enables recovery-day reminders. |
-| Enable Training Adaptation | Allows training recommendations to adapt to recorded progress. |
+| Rest Day Alerts | Saves the rest-day alert preference. |
+| Enable Training Adaptation | Saves the training adaptation preference. |
 
 ## Notifications
 
 ![Notification settings](images/11-settings-notifications.png)
 
-| Control | What it does |
-| --- | --- |
-| Session Reminders | Enables workout reminders. |
-| Weekly Progress | Enables the weekly progress summary. |
-| Achievement Alerts | Enables new-record and award notifications. |
-| Training Plan Reminders | Enables planned-workout reminders. |
-| Adherence Alerts | Enables notifications about plan adherence. |
-| Email Notifications | Enables delivery beyond in-app notifications. |
-| Email Address | Selects the destination when email delivery is enabled. |
-| Email Frequency | Selects Daily, Weekly, or Monthly delivery. |
+The checkboxes save preferences for session reminders, weekly progress, achievements, training plans and adherence. The email controls save an address and preferred delivery frequency. Scheduled notification emails are not implemented. Account verification and password-recovery messages use separate flows.
 
 ## Privacy
 
 ![Privacy settings](images/11-settings-privacy.png)
 
-| Control | What it does |
-| --- | --- |
-| Anonymous Data Sharing | Permits anonymized product-improvement data sharing. |
-| Usage Analytics | Permits collection of feature-usage analytics. |
-| Crash Reports | Permits diagnostic crash reporting. |
-| Local Storage Only | Restricts supported app data to local storage. |
-| Session retention | Sets 1–3650 days before stored sessions are eligible for cleanup. |
-| Chat retention | Sets 1–3650 days before stored chats are eligible for cleanup. |
+**Anonymous Data Sharing**, **Usage Analytics** and **Crash Reports** record the selected preferences. This screen does not start a telemetry service. **Local Storage Only** records a preference while signed-in features continue to use the app server. Session and chat retention values are saved in days. Automatic deletion at those ages is not implemented.
+
+Cloud AI has a separate opt-in under [AI Settings](#ai-settings).
 
 ## Mocap
 
-![Mocap threshold settings](images/11-settings-mocap.png)
+![The five adjustable posture fault thresholds](images/11-settings-mocap.png)
 
-| Control | What it does | State or caution |
-| --- | --- | --- |
-| Reset all Mocap settings | Restores every threshold and cue preference. | **Overwrites settings** after confirmation. |
-| Per-card reset icon | Restores only that fault detector's defaults. | The screen-reader label identifies the affected card. |
-| Early knee bend thresholds | Controls when the recovery knee-break detector triggers. | Lower/higher values change detector sensitivity. |
-| Incomplete layback thresholds | Controls the finish-angle detector. |  |
-| Slouching thresholds | Controls the posture/torso alignment detector. |  |
-| Seat leads hands thresholds | Controls the drive-sequence detector. |  |
-| Rush at catch thresholds | Controls the catch-timing detector. |  |
-| Cue verbosity | Selects Quiet or Verbose technique feedback. | Also available on the capture screen. |
-| Audio cues | Enables spoken feedback during Mocap. | Requires browser audio permission/support. |
+| Threshold card | What it measures |
+| --- | --- |
+| Rounded Back at Catch | Back angle at the catch, with warning and critical cutoffs. |
+| Early Arm Bend | How many frames arm bend begins before leg extension completes. |
+| Back Opens Before Legs | How many frames torso opening precedes the leg drive. |
+| Excessive Layback | How far the torso leans back at the finish. |
+| Slow Recovery Ratio | Recovery duration divided by drive duration. |
+
+The reset icon on a card restores its thresholds. **Reset all** in **Posture Fault Thresholds** immediately restores all five sets of thresholds. Cue verbosity and audio keep their own settings. The page-level **Reset Category** asks for confirmation before resetting the whole category.
 
 ## AI Settings
 
-To use AI, turn on **Enable Cloud AI Features** and enter your own OpenAI API key. OpenAI bills your account directly. Leaving the key empty or removing it turns off AI features. You can still import workouts and use the training statistics.
+Turn on **Enable Cloud AI Features**, enter your own OpenAI API key and save it. The key is stored in this browser. OpenAI bills your account directly. Without your key, OpenAI features are off. Workout import, statistics and webcam posture tracking still work.
+
+If you see **Hosted AI unavailable**, this build hides the key field. When running from source, set `NEXT_PUBLIC_AI_MODE=personal` in `.env.local` before starting or building the app. Restart the dev server, or rebuild and restart a packaged build. Both distributions follow the [same BYOK policy](../prd.md#distribution-and-ai-policy).
 
 ![AI provider and model settings](images/11-settings-ai.png)
 
 | Control or active element | What it does | State or caution |
 | --- | --- | --- |
 | Enable Cloud AI | Enables features that call the configured AI provider. | Prompt/file content may leave the local device. |
-| Detailed posture analysis | Enables higher-tier posture analysis and its displayed data-sharing scope. | Review the on-screen Tier 2/3 notice first. |
+| Posture Analysis Data Sharing | Allows a detailed OpenAI request to include per-stroke measurements. | With cloud AI enabled, the default is a fault summary. Raw pose frames and video are excluded. [Exact fields](../adr/0004-cloud-ai-mocap-payload-tiers.md) |
 | Add / Replace API key | Opens the masked key editor. Save stores it; Cancel discards the edit. | Sensitive secret. |
 | Eye icon | Reveals or hides the key while editing. | Avoid revealing it on a shared screen. |
 | Remove API key | Deletes the saved provider key. | **Destructive.** |
