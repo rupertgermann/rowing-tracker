@@ -11,6 +11,21 @@ The app imports CSV files exported from the user’s **SmartRow** account and tr
 **Tagline:**  
 > “Turn your SmartRow CSVs into a beautiful personal rowing coach.”
 
+### Distribution and AI policy
+
+The complete Rowing Tracker app is open source under [GPL-3.0-only](../LICENSE). Both distributions offer the same features.
+
+| Distribution | Price | Installation |
+| --- | --- | --- |
+| Public source version | Always free | Run the app from source at `localhost:3000`. |
+| Planned one-click installer | One-time purchase, price undecided | Install the packaged app and run it locally. |
+
+The installer purchase covers packaging and setup. The storefront and delivery method are still open. Buyers could receive the app as a download or receive a purchase key for the installer.
+
+Both distributions always use bring your own key (BYOK). Each user obtains their own OpenAI API key, enables AI, and enters the key in **Settings → AI Settings**. This setting must be available in both distributions after sign-in. Without a personal key, all AI features are off and the app makes no inference requests to OpenAI. Workout import and statistics work without a key. Webcam posture tracking runs on the rower's device.
+
+OpenAI runs inference and bills the user’s OpenAI account directly. Rowing Tracker never provides, resells, or bills for AI inference. The installer price includes no AI usage or credits.
+
 ---
 
 ## 2. Goals & Non-Goals
@@ -465,7 +480,7 @@ Leverage artificial intelligence to analyze user's rowing data and provide perso
 - **Advanced Anomaly Detection**: Statistical outlier identification
 
 #### Phase 3: AI-Powered Intelligence (Cloud)
-- **External AI Integration**: Connect to AI services (OpenAI GPT, Anthropic Claude) for deep analysis
+- Send requests to OpenAI using the API key the user supplied in Settings.
 - **Natural Language Insights**: Human-readable explanations and recommendations
 - **Contextual Understanding**: AI that understands rowing-specific training principles
 - **Adaptive Learning**: System improves recommendations based on user feedback
@@ -484,11 +499,9 @@ Leverage artificial intelligence to analyze user's rowing data and provide perso
 - **Rate Limiting**: Implement usage limits to control API costs
 - **Fallback Mechanisms**: Graceful degradation when AI services are unavailable
 
-#### 13.4.3 Cost Management
-- **Usage Monitoring**: Track API call costs and implement usage alerts
-- **Tiered Features**: Basic analysis free, advanced AI features premium
-- **Batch Processing**: Analyze multiple sessions in single API calls for efficiency
-- **Smart Caching**: Avoid redundant analysis for unchanged data
+#### 13.4.3 User API costs
+
+OpenAI charges the user directly under the [distribution and AI policy](#distribution-and-ai-policy). Show estimated usage and alerts to help the user manage those charges. Batch requests and reuse results for unchanged data to avoid duplicate calls.
 
 ### 13.5 User Experience
 

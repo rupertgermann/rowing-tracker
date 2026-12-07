@@ -96,6 +96,8 @@ The left category buttons switch the visible card. **Reset Category** restores e
 
 ## AI Settings
 
+To use AI, turn on **Enable Cloud AI Features** and enter your own OpenAI API key. OpenAI bills your account directly. Leaving the key empty or removing it turns off AI features. You can still import workouts and use the training statistics.
+
 ![AI provider and model settings](images/11-settings-ai.png)
 
 | Control or active element | What it does | State or caution |
