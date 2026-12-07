@@ -10,7 +10,7 @@ The planned one-click installer packages the same local app for a one-time purch
 
 Both distributions use **bring your own key (BYOK)**. Each rower enables cloud AI and enters their own OpenAI API key in Settings. OpenAI runs inference and bills that rower's OpenAI account directly. Rowing Tracker does not supply or bill inference or bundle AI credits. Without a personal key, OpenAI features are off. Imports, statistics and webcam posture tracking work independently of OpenAI.
 
-The key field must be available in both distributions. Today the source build needs `NEXT_PUBLIC_AI_MODE=personal` to expose it. The installer must expose the same setting before release. See [AI Settings](user-guide/11-settings.md#ai-settings).
+For a self-hosted installation, set `NEXT_PUBLIC_AI_MODE=personal` before starting the development server or building the app. [AI Settings](user-guide/11-settings.md#ai-settings)
 
 ## What rowers can do
 

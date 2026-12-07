@@ -90,9 +90,7 @@ The reset icon on a card restores its thresholds. **Reset all** in **Posture Fau
 
 Turn on **Enable Cloud AI Features**, enter your own OpenAI API key and save it. The key is stored in this browser. OpenAI bills your account directly. Without your key, OpenAI features are off. Workout import, statistics and webcam posture tracking still work.
 
-**Hosted AI unavailable** means the key field is disabled in this build. When running from source, set `NEXT_PUBLIC_AI_MODE=personal` in `.env.local` and restart the dev server. For a production build, set it before building the app.
-
-The macOS installer in development currently builds without this flag. Its key field will become available when the installer is built with `personal`. Both distributions require the rower's own key for OpenAI features. [Distribution and AI policy](../prd.md#distribution-and-ai-policy)
+**Hosted AI unavailable** means the key field is disabled in this build. When running from source, set `NEXT_PUBLIC_AI_MODE=personal` in `.env.local` and restart the dev server. For a production build, set it before building the app. [Distribution and AI policy](../prd.md#distribution-and-ai-policy)
 
 ![AI provider and model settings](images/11-settings-ai.png)
 
