@@ -272,6 +272,7 @@ Heart Rate Response appears when the workout includes heart-rate data.
    - `DATABASE_URL` - PostgreSQL connection string
    - `NEXTAUTH_SECRET` - Generate with `openssl rand -base64 32`
    - `NEXTAUTH_URL` - Your app URL (http://localhost:3000 for local)
+   - `NEXT_PUBLIC_AI_MODE=personal` - Exposes the personal API key setting. For optional AI features, set this before starting the dev server or building the app.
    - `EMAIL_SERVER` - SMTP server for emails (smtp://localhost:1025 for local)
    - `EMAIL_FROM` - Sender email address
    - `UPSTASH_REDIS_REST_URL` - Upstash Redis URL (optional, for rate limiting)
@@ -306,8 +307,8 @@ Heart Rate Response appears when the workout includes heart-rate data.
    - Sign in with your credentials
 
 9. **Configure AI (Optional)**
-   - Go to Settings → AI Coach
-   - Enter your OpenAI API Key to enable Chat, Insights, and Training Plans
+   - Open **Settings → AI Settings** and turn on **Enable Cloud AI Features**.
+   - Enter your own OpenAI API key. OpenAI bills your account directly for requests such as chat, insights, and training plans.
    - Add your Personal Context to inform the AI about medical conditions, preferences, or goals
    - Customize the AI prompts (base, chat, training plan, insights) in Advanced Configuration with one-click "reset to default"
 
@@ -646,8 +647,8 @@ See `prisma/schema.prisma` for the complete, authoritative schema, and `docs/DAT
 - **Data Encryption**: Database and disk encryption depend on the deployment configuration.
 - **Privacy First**: Your workout data is never shared with other users
 - **Account Data**: Account deletion and a JSON export are available. The export does not include all stored data or uploaded files.
-- **AI deployment mode**: Cloud AI is disabled by default, including achievement generation. Hosted AI is not yet implemented: EU-region/DPA/ZDR evidence, granular consent and deletion/security release gates in [the hosted privacy decision](docs/research/hosted-ai-privacy-boundary.md) must precede a server-owned, aggregate-allowlisted route. Setting an operator key does not enable AI. No public or server environment key fallback exists.
-- **Personal BYOK**: For a personal installation only, set `NEXT_PUBLIC_AI_MODE=personal` **before building**, then enter your own OpenAI key in Settings → AI Settings. Personal mode preserves browser provider calls and authenticated achievement routes using the caller’s key; it is not suitable for CommercialBeta. Keys remain in browser settings and are sent to those routes. Rebuild to change modes; the mode flag is public, never a secret. ADR-0004's mocap sharing applies only to this personal workflow; hosted mode sends no mocap or other AI context.
+- Both the free source version and the planned one-click installer use **bring your own key (BYOK)**. AI features stay off without the user's own OpenAI API key. Rowing Tracker never provides or bills for inference. [Distribution and AI policy](docs/prd.md#distribution-and-ai-policy)
+- The current source build shows the key field in **Settings → AI Settings** when `NEXT_PUBLIC_AI_MODE=personal` is set at build time. This flag is public. Store the API key only in the app's key field. Browser requests and authenticated achievement routes use the caller's key, with no operator key fallback. [Posture data shared with OpenAI](docs/adr/0004-cloud-ai-mocap-payload-tiers.md)
 - **Exposure checks**: Verify builds with synthetic canary values only. Real deployment history inspection and key rotation require separate authorization; removing the fallback does not revoke a previously exposed key.
 
 ## API Rate Limiting
@@ -714,7 +715,7 @@ Copyright (c) 2025–2026 Rupert Germann.
 
 The current Rowing Tracker code is licensed under the GNU General Public License
 version 3 only (`GPL-3.0-only`). See [LICENSE](LICENSE) for the full text.
-Rowing Tracker has no paid plan.
+The full app is always free to run from source. A one-click installer with the same features and BYOK policy is planned as an optional one-time purchase. [Distribution plan](docs/prd.md#distribution-and-ai-policy)
 
 ## Support
 

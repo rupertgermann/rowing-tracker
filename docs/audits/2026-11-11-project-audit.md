@@ -72,8 +72,8 @@ All 18 remaining findings have open `needs-triage` issues.
 
 4. **A public environment fallback can expose an operator's AI key.**
    - **What this is:** [AI initialization](../../src/lib/aiConfig.ts#L58) and [CloudAIService](../../src/lib/cloudAI.ts#L125) read `NEXT_PUBLIC_OPENAI_API_KEY` in browser code.
-   - **Problem:** Setting that variable during a deployed build makes its value available to browser clients. This is a deployment-dependent risk; real environment values and historical bundles were not inspected. The existing [hosted-AI research decision](../research/hosted-ai-privacy-boundary.md) already calls for server-owned keys.
-   - **Fix / decision:** Retire the public fallback for hosted use and implement the agreed server-owned AI path. Inspect deployment history and rotate only if a real key was exposed. The example and README no longer recommend placing a secret there.
+   - **Problem:** Setting that variable during a deployed build makes its value available to browser clients. The audit did not inspect real environment values or historical bundles.
+   - **Implemented fix:** [The fix for #125](https://github.com/rupertgermann/rowing-tracker/commit/6da2a9373a30e9510909ae1a13cfa6ca91f53e7c) removed the public environment-key fallback. Rotate any key confirmed to have been exposed. The [current product policy](../prd.md#distribution-and-ai-policy) requires each user to supply their own OpenAI key.
    - **If skipped:** An operator key configured this way remains recoverable outside the authenticated UI.
 
 5. **Browser calibration is required but ignored by measurement code.**

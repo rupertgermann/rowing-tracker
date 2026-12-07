@@ -4,6 +4,10 @@ Domain glossary for rowing-tracker. Terms here are canonical — use them in cod
 
 ## Glossary
 
+### Bring your own key (BYOK)
+
+The rower supplies their own AI provider key and pays the provider directly for use. Both the public source version and the one-click installer use BYOK.
+
 ### CapturePerspective
 
 Which physical viewpoint a mocap session was recorded from. Determines which posture metrics are computable.

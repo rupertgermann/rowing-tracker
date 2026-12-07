@@ -4,11 +4,11 @@
 **Date:** 2026-05-08
 **Context owner:** mocap posture analysis (see `docs/prd-mocap-posture.md`)
 
-**Deployment scope (2026-11-11):** This ADR describes explicit personal BYOK mode (`NEXT_PUBLIC_AI_MODE=personal`). Hosted deployments currently disable all cloud AI; CommercialBeta must follow the stricter [hosted privacy boundary](../research/hosted-ai-privacy-boundary.md), which excludes mocap entirely.
+The [distribution and AI policy](../prd.md#distribution-and-ai-policy) applies to the public source version and the one-click installer. In both, sharing posture data with OpenAI requires the user's own API key and explicit opt-in.
 
 ## Context
 
-When `UserSettings.cloudAIEnabled` is on, the existing `aiAnalysis.ts` flow sends a context payload to a third-party LLM (Anthropic/OpenAI). The mocap PRD asks for posture data to be included in that context so the AI can correlate posture with performance.
+When the user enables cloud AI and supplies an OpenAI key, the app can include posture data in AI requests. The mocap PRD asks for this context so the AI can correlate posture with performance.
 
 Pose data is unusually sensitive among the things this app handles. A raw `PoseFrameStream` is essentially a low-resolution biometric capture of a user's body in motion — sending it to a third-party API conflicts with the project's standing privacy posture (`prd.md` §13.4.1) even when the user has enabled cloud AI for textual training data.
 
