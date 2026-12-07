@@ -6,7 +6,7 @@ Settings is divided into User Preferences, Data Management, Training, Notificati
 
 ![User Preferences in Settings](images/11-settings.png)
 
-The left category buttons switch the visible card. **Reset Category** restores every field in the active category to its default after browser confirmation; this overwrites the current category values.
+Use the buttons on the left to switch categories. **Reset Category** asks for confirmation before restoring that category’s settings to their defaults.
 
 ## User Preferences
 
@@ -41,7 +41,7 @@ The left category buttons switch the visible card. **Reset Category** restores e
 | Control | Effect |
 | --- | --- |
 | Storage Usage | Shows the app server's estimate for the listed data. If that request fails, the screen falls back to a browser-storage estimate. |
-| SmartRow email / password | Saves your portal credentials in this browser. Selecting **Sync Now** sends them to your Rowing Tracker server, which uses them to sign in to SmartRow and download your exports. |
+| SmartRow email / password | Saves your portal credentials in this browser. **Sync Now** sends them to your Rowing Tracker server to sign in to SmartRow and download your exports. The Data Management reset keeps these credentials. To remove them, clear both input fields. |
 | Clear Sessions | Clears the workout list held in this browser. Workouts saved on the server can load again. To delete a saved workout, use **Delete** in its [session detail](03-sessions.md#session-detail). |
 | Clear Chat History / Clear Training Plans | Removes local browser entries for that category. Server-saved conversations and plans remain available when reloaded. |
 | Clear Insights Archive | Deletes archived insights from the account after confirmation. The current batch is kept. |
@@ -62,13 +62,13 @@ The left category buttons switch the visible card. **Reset Category** restores e
 
 ![Notification settings](images/11-settings-notifications.png)
 
-The checkboxes save preferences for session reminders, weekly progress, achievements, training plans and adherence. The email controls save an address and preferred delivery frequency. Scheduled notification emails are not implemented. Account verification and password-recovery messages use separate flows.
+The account saves the five checkboxes for session reminders, weekly progress, achievements, training plans and adherence. The email switch, address and delivery frequency return to their defaults when the app reloads your account settings. The app does not send scheduled notification emails. Account verification and password recovery use separate email flows.
 
 ## Privacy
 
 ![Privacy settings](images/11-settings-privacy.png)
 
-**Anonymous Data Sharing**, **Usage Analytics** and **Crash Reports** record the selected preferences. This screen does not start a telemetry service. **Local Storage Only** records a preference while signed-in features continue to use the app server. Session and chat retention values are saved in days. Automatic deletion at those ages is not implemented.
+The privacy switches and the session and chat retention periods return to their defaults when the app reloads your account settings. **Anonymous Data Sharing**, **Usage Analytics** and **Crash Reports** do not start a telemetry service. Signed-in features still use the app server with **Local Storage Only** selected. The retention periods are in days. The app does not automatically delete data at those ages.
 
 Cloud AI has a separate opt-in under [AI Settings](#ai-settings).
 

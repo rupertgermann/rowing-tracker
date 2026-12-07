@@ -204,7 +204,7 @@ Heart Rate Response appears when the workout includes heart-rate data.
 - **Browser-Based Capture** (`/mocap`): Single-webcam recording with in-browser MediaPipe Pose Landmarker running in a Web Worker. Zero install, no cloud upload of video by default.
 - **Multi-Camera Sidecar Capture**: Optional freemocap sidecar on localhost (default port `8765`) provides `sidecar-3d` capture with `world-mm-3d` keypoints, `cameraCount`, `calibrationId`, and `reprojectionErrorMm` quality data.
 - **Capture Perspectives**: Browser sessions use `side-left` or `side-right`; sidecar sessions use `sidecar-3d`. Metrics that need multi-camera geometry are marked as `requires-multi-cam` on side-view captures instead of being estimated.
-- **Record-Only Capture**: Browser sessions can persist video without a pose stream. Record-only sessions finalize with `analysisMode: "record-only"` and cannot be linked or reanalyzed until pose data exists.
+- **Record-Only Capture**: Browser sessions can persist video without a pose stream. They finalize with `analysisMode: "record-only"`. Workout linking and posture reanalysis require a recording with pose data.
 - **Per-Session Calibration**: Browser pose capture stores catch and finish reference frames on the `MocapSession`. A live FreeMoCap rig must report its provider's calibration ID before recording. [Sidecar readiness checks](docs/sidecar-local-setup.md#checking-compatibility)
 - **Pose Frame Stream**: A versioned binary `PoseFrameStream` blob is appended in chunks via `POST /api/mocap/sessions/:id/pose-stream`. v1 stores normalized 2D `{x, y, confidence}` frames; v2 stores sidecar `world-mm-3d` `{x, y, z, confidence}` frames.
 - **Guarded Lifecycle**: `MocapSession.status` moves through `capturing`, `analyzing`, and `ready`. Finalize, link, unlink, and reanalysis routes use guarded transitions and return normalized `{ ok, analysisMode, strokeMetricCount, faultCount }` responses on success.
@@ -313,10 +313,7 @@ Heart Rate Response appears when the workout includes heart-rate data.
    - Customize the AI prompts (base, chat, training plan, insights) in Advanced Configuration with one-click "reset to default"
 
 10. **Configure SmartRow Auto-Sync (Optional)**
-    - Read the note under [Importing Your SmartRow Data](#importing-your-smartrow-data) first
-    - Go to Settings → SmartRow
-    - Enter your `smartrow.fit` email and password (stored per-user in `UserSettings.smartRowSettings`)
-    - Visit `/sync` and click **Sync Now** to pull all workouts in one pass
+    Follow the [automatic sync instructions](#3-automated-sync-from-smartrowfit-optional-at-your-own-risk) to save your SmartRow credentials in this browser and import your workouts.
 
 11. **Promote a User to Admin (Optional)**
     ```bash
