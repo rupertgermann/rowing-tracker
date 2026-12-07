@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Award } from '@/lib/awards';
 import { useAchievementStore } from '@/lib/achievementStore';
+import { getPersonalAIKey } from '@/lib/aiMode';
 import { settings } from '@/lib/settings';
 import { saveGeneratedAchievementsToDB } from '@/lib/dataSync';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,6 +60,7 @@ export function AchievementCard({
   const generated = generatedAchievements[award.id];
   const hasContent = hasGeneratedContent(award.id);
   const aiSettings = settings.getAISettings();
+  const canGenerate = Boolean(getPersonalAIKey(aiSettings));
   const imageSizing = getAchievementImageSizing(aiSettings.achievementImageSize);
   
   const [isGeneratingStory, setIsGeneratingStory] = useState(false);
@@ -75,6 +77,8 @@ export function AchievementCard({
     
     try {
       const aiSettings = settings.getAISettings();
+      const apiKey = getPersonalAIKey(aiSettings);
+      if (!apiKey) throw new Error('Enable cloud AI and add your OpenAI API key in Settings.');
       
       const response = await fetch('/api/achievements/story', {
         method: 'POST',
@@ -84,7 +88,7 @@ export function AchievementCard({
           description: award.description,
           earnedAt: earnedAt ? formatDateOnly(earnedAt) : formatDateOnly(new Date()),
           customPrompt: aiSettings.achievementStoryPrompt,
-          apiKey: aiSettings.openaiApiKey || undefined,
+          apiKey,
           model: aiSettings.achievementText?.model || 'gpt-5.4-mini',
           reasoning: aiSettings.achievementText?.reasoning || 'low',
           verbosity: aiSettings.achievementText?.verbosity || 'medium',
@@ -135,6 +139,8 @@ export function AchievementCard({
     
     try {
       const aiSettings = settings.getAISettings();
+      const apiKey = getPersonalAIKey(aiSettings);
+      if (!apiKey) throw new Error('Enable cloud AI and add your OpenAI API key in Settings.');
       
       // Use storyOverride if provided, otherwise fall back to stored story
       const storyToUse = storyOverride !== undefined ? storyOverride : generated?.story;
@@ -143,7 +149,7 @@ export function AchievementCard({
         title: award.title,
         description: award.description,
         customPrompt: aiSettings.achievementImagePrompt,
-        apiKey: aiSettings.openaiApiKey || undefined,
+        apiKey,
         model: aiSettings.achievementImageModel,
         quality: aiSettings.achievementImageQuality,
         size: aiSettings.achievementImageSize,
@@ -151,13 +157,6 @@ export function AchievementCard({
         // If a story already exists, pass it for better coherence
         story: storyToUse
       };
-      if (process.env.NODE_ENV === 'development') {
-        console.log('[AchievementCard] image request body', {
-          ...requestBody,
-          storyPreview: requestBody.story?.slice?.(0, 120) || null,
-          hasStory: Boolean(requestBody.story)
-        });
-      }
 
       const response = await fetch('/api/achievements/image', {
         method: 'POST',
@@ -333,7 +332,7 @@ export function AchievementCard({
               <Button
                 size="sm"
                 onClick={handleGenerateBoth}
-                disabled={isGeneratingStory || isGeneratingImage}
+                disabled={!canGenerate || isGeneratingStory || isGeneratingImage}
                 className="flex-1"
               >
                 {(isGeneratingStory || isGeneratingImage) ? (
@@ -354,7 +353,7 @@ export function AchievementCard({
                   size="sm"
                   variant="outline"
                   onClick={handleGenerateStory}
-                  disabled={isGeneratingStory}
+                  disabled={!canGenerate || isGeneratingStory}
                 >
                   {isGeneratingStory ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -369,7 +368,7 @@ export function AchievementCard({
                   size="sm"
                   variant="outline"
                   onClick={handleGenerateImage}
-                  disabled={isGeneratingImage}
+                  disabled={!canGenerate || isGeneratingImage}
                 >
                   {isGeneratingImage ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

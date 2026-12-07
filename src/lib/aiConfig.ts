@@ -1,6 +1,6 @@
 import { settings } from './settings';
 import { cloudAI } from './cloudAI';
-import { isPersonalAIEnabled } from './aiMode';
+import { getPersonalAIKey, isPersonalAIEnabled } from './aiMode';
 
 export interface AIConfigurationStatus {
   isConfigured: boolean;
@@ -24,21 +24,8 @@ export function initializeCloudAIFromSettings(): boolean {
   }
 
   try {
-    const aiSettings = settings.getAISettings();
-    
-    // Check if user has explicitly enabled cloud AI
-    if (!aiSettings.cloudAIEnabled) {
-      return false;
-    }
-
-    // Check if user has provided an API key
-    if (aiSettings.openaiApiKey && aiSettings.openaiApiKey.trim()) {
-      const success = cloudAI.initialize(aiSettings.openaiApiKey);
-      return success;
-    }
-
-    return false;
-
+    const key = getPersonalAIKey(settings.getAISettings());
+    return key ? cloudAI.initialize(key) : false;
   } catch (error) {
     console.error('Failed to initialize Cloud AI from settings:', error);
     return false;

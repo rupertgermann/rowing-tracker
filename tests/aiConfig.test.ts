@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { initializeCloudAIFromSettings } from "../src/lib/aiConfig";
+import { initializeCloudAIFromSettings, isAIAvailable } from "../src/lib/aiConfig";
+import { cloudAI } from "../src/lib/cloudAI";
 import { AI_TEXT_MODEL_OPTIONS } from "../src/lib/aiModelOptions";
 import { settings, type Settings } from "../src/lib/settings";
 import { settingsUpdateSchema } from "../src/lib/validations/settings";
@@ -88,6 +89,24 @@ test("operator environment keys never initialize browser AI", () => {
   storedSettings.aiSettings.openaiApiKey = '';
   installSettingsStorage(JSON.stringify(storedSettings));
   assert.equal(initializeCloudAIFromSettings(), false);
+});
+
+test("removing the browser key revokes an already initialized AI client", async (t) => {
+  process.env.NEXT_PUBLIC_AI_MODE = "personal";
+  const saved = structuredClone(settings.getSettings());
+  saved.aiSettings.cloudAIEnabled = true;
+  saved.aiSettings.openaiApiKey = "synthetic-personal-key";
+  installSettingsStorage(JSON.stringify(saved));
+  assert.equal(initializeCloudAIFromSettings(), true);
+  assert.equal(isAIAvailable(), true);
+
+  saved.aiSettings.openaiApiKey = "";
+  installSettingsStorage(JSON.stringify(saved));
+  const provider = t.mock.method(globalThis, "fetch", async () => Response.json({}));
+  await assert.rejects(cloudAI.condenseUserProfile("Example profile"), /not configured/);
+  assert.equal(await cloudAI.testConnection(), false);
+  assert.equal(isAIAvailable(), false);
+  assert.equal(provider.mock.callCount(), 0);
 });
 
 test("stored Nano aliases load as Luna and the settings API accepts them on save", () => {

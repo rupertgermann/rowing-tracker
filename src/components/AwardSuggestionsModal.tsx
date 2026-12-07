@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useRowingStore } from '@/lib/store';
+import { getPersonalAIKey } from '@/lib/aiMode';
 import { settings } from '@/lib/settings';
 import { formatDateOnly } from '@/lib/dateTimeUtils';
 import { Loader2, Sparkles, Trash2, CheckCircle2 } from 'lucide-react';
@@ -37,6 +38,8 @@ export function AwardSuggestionsModal({ open, onOpenChange }: AwardSuggestionsMo
 
     try {
       const aiSettings = settings.getAISettings();
+      const apiKey = getPersonalAIKey(aiSettings);
+      if (!apiKey) throw new Error('Enable cloud AI and add your OpenAI API key in Settings.');
 
       const response = await fetch('/api/achievements/suggestions', {
         method: 'POST',
@@ -57,7 +60,7 @@ export function AwardSuggestionsModal({ open, onOpenChange }: AwardSuggestionsMo
           maxSuggestions: 5,
           customPrompt: aiSettings.awardSuggestionsPrompt,
           userPrompt: userPrompt.trim() || undefined,
-          apiKey: aiSettings.openaiApiKey || undefined,
+          apiKey,
           model: aiSettings.awardSuggestions?.model,
           reasoning: aiSettings.awardSuggestions?.reasoning,
           verbosity: aiSettings.awardSuggestions?.verbosity
@@ -161,7 +164,7 @@ export function AwardSuggestionsModal({ open, onOpenChange }: AwardSuggestionsMo
               </div>
               {error && <div className="text-sm text-destructive">{error}</div>}
               <div>
-                <Button onClick={handleGenerate} disabled={isGenerating || sessions.length === 0} className="flex items-center gap-2">
+                <Button onClick={handleGenerate} disabled={isGenerating || sessions.length === 0 || !getPersonalAIKey(settings.getAISettings())} className="flex items-center gap-2">
                   {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                   {isGenerating ? 'Generating...' : 'Generate'}
                 </Button>

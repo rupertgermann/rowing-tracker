@@ -1,5 +1,6 @@
 import { extractText, getDocumentProxy } from 'unpdf';
-import { initializeCloudAIFromSettings, isAIAvailable } from '@/lib/aiConfig';
+import { getPersonalAIKey } from '@/lib/aiMode';
+import { LUNA_TEXT_MODEL, settings } from '@/lib/settings';
 
 // ============================================================================
 // Image Processing
@@ -74,21 +75,12 @@ export async function processImage(file: File): Promise<ProcessedImage> {
  */
 async function extractTextFromImage(file: File): Promise<string> {
   try {
-    initializeCloudAIFromSettings();
-    if (!isAIAvailable()) {
-      return '';
-    }
-
-    const { SettingsService, LUNA_TEXT_MODEL } = await import('@/lib/settings');
-    const settings = SettingsService.getInstance();
-    const aiSettings = settings.getAISettings();
-    
-    if (!aiSettings.openaiApiKey) {
-      return '';
-    }
+    if (!getPersonalAIKey(settings.getAISettings())) return '';
 
     // Convert image to base64
     const arrayBuffer = await file.arrayBuffer();
+    const apiKey = getPersonalAIKey(settings.getAISettings());
+    if (!apiKey) return '';
     const base64 = btoa(
       new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), '')
     );
@@ -97,7 +89,7 @@ async function extractTextFromImage(file: File): Promise<string> {
     const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${aiSettings.openaiApiKey}`,
+        'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -281,22 +273,12 @@ export async function processPDF(file: File): Promise<ProcessedPDF> {
  */
 async function extractTextWithLLM(file: File): Promise<string> {
   try {
-    // Check if AI is available
-    initializeCloudAIFromSettings();
-    if (!isAIAvailable()) {
-      return '';
-    }
-
-    const { SettingsService } = await import('@/lib/settings');
-    const settings = SettingsService.getInstance();
-    const aiSettings = settings.getAISettings();
-    
-    if (!aiSettings.openaiApiKey) {
-      return '';
-    }
+    if (!getPersonalAIKey(settings.getAISettings())) return '';
 
     // Convert file to base64
     const arrayBuffer = await file.arrayBuffer();
+    const apiKey = getPersonalAIKey(settings.getAISettings());
+    if (!apiKey) return '';
     const base64 = btoa(
       new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), '')
     );
@@ -305,7 +287,7 @@ async function extractTextWithLLM(file: File): Promise<string> {
     const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${aiSettings.openaiApiKey}`,
+        'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({

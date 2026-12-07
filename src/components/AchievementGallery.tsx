@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import { AWARDS, Award } from '@/lib/awards';
 import { useAchievementStore } from '@/lib/achievementStore';
 import { useRowingStore, AIAwardSuggestion } from '@/lib/store';
+import { getPersonalAIKey } from '@/lib/aiMode';
 import { settings } from '@/lib/settings';
 import { storeAchievementImage, getAchievementImage, deleteAchievementImage } from '@/lib/imageStorage';
 import { fetchGeneratedAchievementsFromDB, saveGeneratedAchievementsToDB } from '@/lib/dataSync';
@@ -77,6 +78,7 @@ export function AchievementGallery({
     updateGeneratedAchievement 
   } = useAchievementStore();
   const aiSettings = settings.getAISettings();
+  const canGenerate = Boolean(getPersonalAIKey(aiSettings));
   const imageSizing = getAchievementImageSizing(aiSettings.achievementImageSize);
   
   // Memoize earned awards list (static + AI) to prevent recreation on every render
@@ -334,6 +336,8 @@ export function AchievementGallery({
     
     try {
       const aiSettings = settings.getAISettings();
+      const apiKey = getPersonalAIKey(aiSettings);
+      if (!apiKey) throw new Error('Enable cloud AI and add your OpenAI API key in Settings.');
       
       const response = await fetch('/api/achievements/story', {
         method: 'POST',
@@ -345,7 +349,7 @@ export function AchievementGallery({
             ? formatDateOnly(new Date(currentAward.earnedAt)) 
             : formatDateOnly(new Date()),
           customPrompt: aiSettings.achievementStoryPrompt,
-          apiKey: aiSettings.openaiApiKey || undefined,
+          apiKey,
           model: aiSettings.achievementText?.model || 'gpt-5.4-mini',
           reasoning: aiSettings.achievementText?.reasoning || 'low',
           verbosity: aiSettings.achievementText?.verbosity || 'medium'
@@ -403,6 +407,8 @@ export function AchievementGallery({
     
     try {
       const aiSettings = settings.getAISettings();
+      const apiKey = getPersonalAIKey(aiSettings);
+      if (!apiKey) throw new Error('Enable cloud AI and add your OpenAI API key in Settings.');
       
       // Use storyOverride if provided, otherwise fall back to stored story
       const storyToUse = storyOverride !== undefined ? storyOverride : generated?.story;
@@ -411,7 +417,7 @@ export function AchievementGallery({
         title: currentAward.title,
         description: currentAward.description,
         customPrompt: aiSettings.achievementImagePrompt,
-        apiKey: aiSettings.openaiApiKey || undefined,
+        apiKey,
         model: aiSettings.achievementImageModel,
         quality: aiSettings.achievementImageQuality,
         size: aiSettings.achievementImageSize,
@@ -852,7 +858,7 @@ export function AchievementGallery({
             {!generated?.story && !loadedImageUrl && !generated?.hasImage ? (
               <Button
                 onClick={handleGenerateBoth}
-                disabled={isGeneratingStory || isGeneratingImage}
+                disabled={!canGenerate || isGeneratingStory || isGeneratingImage}
                 size="lg"
                 className="min-w-[200px]"
               >
@@ -873,7 +879,7 @@ export function AchievementGallery({
                 <Button
                   variant="outline"
                   onClick={handleGenerateStory}
-                  disabled={isGeneratingStory}
+                  disabled={!canGenerate || isGeneratingStory}
                 >
                   {isGeneratingStory ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -892,7 +898,7 @@ export function AchievementGallery({
                 <Button
                   variant="outline"
                   onClick={() => handleGenerateImage()}
-                  disabled={isGeneratingImage}
+                  disabled={!canGenerate || isGeneratingImage}
                 >
                   {isGeneratingImage ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />

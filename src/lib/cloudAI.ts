@@ -1,4 +1,4 @@
-import { isPersonalAIEnabled } from './aiMode';
+import { getPersonalAIKey, isPersonalAIEnabled } from './aiMode';
 import { Session } from '@/types/session';
 import { TrainingPlan, TrainingWeek, TrainingSession } from '@/lib/trainingPlans';
 import type { PostureAIPayload } from '@/lib/mocap/aiPayload';
@@ -108,7 +108,7 @@ export interface CloudInsight {
 
 export class CloudAIService {
   private static instance: CloudAIService;
-  private config: OpenAIConfig | null = null;
+  private initializedConfig: OpenAIConfig | null = null;
   private aiSettings: AISettings | null = null; // Store AI settings for API calls
 
   private constructor() { }
@@ -122,7 +122,7 @@ export class CloudAIService {
 
   // Initialize with API key and configuration from settings
   initialize(apiKey?: string): boolean {
-    this.config = null;
+    this.initializedConfig = null;
     if (!isPersonalAIEnabled()) return false;
     const key = apiKey?.trim();
 
@@ -136,7 +136,7 @@ export class CloudAIService {
     const aiSettings = settings.aiSettings;
 
     // Always update config (even if already initialized) to pick up settings changes
-    this.config = {
+    this.initializedConfig = {
       apiKey: key,
       model: 'gpt-5.5', // Default model (per-use-case models are used in actual calls)
       baseUrl: 'https://api.openai.com/v1'
@@ -148,9 +148,20 @@ export class CloudAIService {
     return true;
   }
 
-  // Check if service is configured
+  // Settings may change in this browser after the client was initialized.
+  private get config(): OpenAIConfig | null {
+    if (!isPersonalAIEnabled() || !this.initializedConfig) return null;
+    if (typeof window !== 'undefined') {
+      const currentKey = getPersonalAIKey(SettingsService.getInstance().getAISettings());
+      if (currentKey !== this.initializedConfig.apiKey) {
+        this.initializedConfig = null;
+      }
+    }
+    return this.initializedConfig;
+  }
+
   isConfigured(): boolean {
-    return isPersonalAIEnabled() && this.config !== null;
+    return this.config !== null;
   }
 
   private mapModel(model: string): SupportedTextModel {
@@ -546,12 +557,14 @@ export class CloudAIService {
 
   // Make API call to GPT-5.1 Responses API
   private async makeApiCall(config: ApiRequestConfig): Promise<{ id: string; output: Array<{ type: string; content?: Array<{ type: string; text?: string }> }> }> {
+    const activeConfig = this.config;
+    if (!activeConfig) throw new Error('Cloud AI service not configured');
     const requestBody = this.buildRequest(config);
 
     const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.config!.apiKey}`,
+        'Authorization': `Bearer ${activeConfig.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(requestBody)
@@ -1886,12 +1899,13 @@ Be specific and actionable. Only include information relevant to rowing training
 
   // Test API connection
   async testConnection(): Promise<boolean> {
-    if (!this.config) return false;
+    const config = this.config;
+    if (!config) return false;
 
     try {
-      const response = await fetch(`${this.config.baseUrl}/models`, {
+      const response = await fetch(`${config.baseUrl}/models`, {
         headers: {
-          'Authorization': `Bearer ${this.config.apiKey}`,
+          'Authorization': `Bearer ${config.apiKey}`,
         }
       });
 

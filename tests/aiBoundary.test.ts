@@ -64,14 +64,15 @@ test('chat title generation sends Luna with the existing short output budget', a
   });
 });
 
-test('image text extraction sends Luna with the output budget available for text', async () => {
+test('image text extraction sends Luna only while the personal key remains enabled', async (t) => {
+  process.env.NEXT_PUBLIC_AI_MODE = 'personal';
+  let openaiApiKey = 'synthetic-personal-key';
   const requests: { url: string; init: RequestInit }[] = [];
   const { processImage } = loadModule<Pick<typeof import('../src/lib/documentProcessor'), 'processImage'>>(
     'src/lib/documentProcessor.ts', {
-      '@/lib/aiConfig': { initializeCloudAIFromSettings() {}, isAIAvailable: () => true },
       '@/lib/settings': {
         ...settingsModule,
-        SettingsService: { getInstance: () => ({ getAISettings: () => ({ openaiApiKey: 'synthetic-personal-key' }) }) },
+        settings: { getAISettings: () => ({ cloudAIEnabled: true, openaiApiKey }) },
       },
     }, {
       Image: class {
@@ -103,4 +104,32 @@ test('image text extraction sends Luna with the output budget available for text
     model: 'gpt-6-luna', reasoning: { effort: 'none' }, max_output_tokens: 2000,
     input: [{ content: [{ type: 'input_image', image_url: `data:image/png;base64,${b64}` }] }],
   });
+
+  t.mock.method(image, 'arrayBuffer', async () => {
+    openaiApiKey = '';
+    return new ArrayBuffer(1);
+  });
+  assert.equal((await processImage(image)).extractedText, '');
+  assert.equal(requests.length, 1, 'removing the key during the read prevents the next upload');
+});
+
+test('scanned PDF extraction respects cloud AI being switched off while the file is read', async (t) => {
+  process.env.NEXT_PUBLIC_AI_MODE = 'personal';
+  let cloudAIEnabled = true;
+  const provider = t.mock.fn(async () => Response.json({}));
+  const { processPDF } = loadModule<Pick<typeof import('../src/lib/documentProcessor'), 'processPDF'>>(
+    'src/lib/documentProcessor.ts', {
+      unpdf: { getDocumentProxy: async () => ({}), extractText: async () => ({ text: '', totalPages: 1 }) },
+      '@/lib/settings': { settings: { getAISettings: () => ({ cloudAIEnabled, openaiApiKey: 'synthetic-key' }) } },
+    }, { btoa, fetch: provider },
+  );
+  const file = new File(['scan'], 'scan.pdf', { type: 'application/pdf' });
+  let reads = 0;
+  t.mock.method(file, 'arrayBuffer', async () => {
+    if (++reads === 2) cloudAIEnabled = false;
+    return new ArrayBuffer(1);
+  });
+  assert.equal((await processPDF(file)).extractedText, '');
+  assert.equal(reads, 2);
+  assert.equal(provider.mock.callCount(), 0);
 });
