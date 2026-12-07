@@ -29,7 +29,7 @@ Each card also displays its type icon, priority, generation date, actionable mar
 
 - With no matching results, the page suggests adjusting the search or filters.
 - While Refresh is running, the current panel shows generation progress.
-- If cloud AI is not configured, Refresh cannot generate new cloud insights and the page directs the user to Settings.
+- If cloud AI is not configured, Refresh cannot generate new cloud insights and the page directs the user to [AI Settings](11-settings.md#ai-settings).
 - The archive remains readable even when AI is currently unavailable.
 
 ## Related modules

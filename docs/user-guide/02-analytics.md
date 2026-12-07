@@ -19,7 +19,7 @@ Analytics is the detailed multi-session analysis workspace. It combines time-fil
 | --- | --- | --- |
 | Refresh Data | Invalidates the analytics cache and reloads the session-derived dataset. | Read-only with respect to workouts; the button spins while data is loading. |
 | 7 Days / 30 Days / 90 Days / All Time | Applies one range to summary metrics, trend charts, correlations, and AI explanation context. | The pressed button is active. |
-| Bar / line / area icons | Sets the visualization used by the selectable trend charts. | The selected icon is pressed. Area was active during capture. |
+| Bar / line / area icons | Sets the visualization used by the selectable trend charts. | The selected icon is pressed. |
 | Metric buttons | Adds or removes Distance, Average Pace, Average Power, Stroke Rate, Energy, Duration, or Consistency Score charts. | The page reports how many charts are currently shown. |
 
 ## Per-chart controls

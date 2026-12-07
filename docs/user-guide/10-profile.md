@@ -2,9 +2,9 @@
 
 Route: `/profile`
 
-Profile manages the account photo, display name, immutable login email, and password. The screenshot is deliberately limited to the password card; no entered value or personal identifier is visible. The eight bullets in each field are identical placeholder text.
+Profile manages your account photo, display name and password. Your login email is shown as read-only.
 
-![The Change Password section showing only identical placeholder bullets](images/10-profile.png)
+![Change Password fields](images/10-profile.png)
 
 ## Account information
 
@@ -23,7 +23,7 @@ Profile manages the account photo, display name, immutable login email, and pass
 | Current Password | Verifies the existing account password. | Masked input. |
 | New Password | Sets the replacement password. | Must contain at least eight characters. |
 | Confirm New Password | Must match New Password. | Masked input. |
-| Change Password | Validates all three fields and updates the password. | **Writes security-sensitive data.** |
+| Change Password | Validates all three fields and updates the password. | All existing sessions, including this one, require a new sign-in on the next protected request. |
 
 Success and error notices appear above the cards after an attempted update.
 

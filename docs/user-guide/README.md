@@ -1,8 +1,6 @@
 # Rowing Tracker user guide
 
-This guide documents the authenticated Rowing Tracker interface as observed in the running app on July 30, 2026. It covers all nine entries in the main navigation plus the Profile, Settings, and Admin Panel destinations in the account menu.
-
-The screenshots were captured with the current authenticated account. Numbers, dates, statistics, graphs, records, and ordinary training content remain visible as live examples. Direct identifiers, account photos, credentials, private documents, personal system-prompt/context text, and recognizable Mocap video frames are masked or kept outside the frame.
+Use the module table below to find each part of the signed-in app. Screenshots show example data. Identifying account details and private footage are masked or outside the frame.
 
 ## Navigation
 
@@ -44,4 +42,4 @@ The compact menu shown above is used when the whole navigation does not fit in t
 
 ## Authentication screens
 
-Authentication is outside the module menu. An unauthenticated visit is redirected to `/auth/login`; registration, email verification, password reset, magic-link, and optional Google sign-in flows are reached from that screen. This guide used the existing authenticated session and did not log out or expose login credentials.
+Open `/auth/login` to sign in with a password, register or request a password reset. Registration in the source installation starts email verification. Other authentication providers depend on how the installation is configured.

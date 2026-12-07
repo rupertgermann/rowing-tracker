@@ -26,8 +26,6 @@ do not count as the real camera-rig smoke test.
   for an unlinked mocap capture or `csv-aligned` after linking to a rowing
   session. `strokeMetricCount` should be greater than zero; `faultCount` may be
   zero for a clean or short smoke capture.
-- Raw video, raw 3D keypoints, and reconstructed body geometry stay local unless
-  the operator explicitly uses a separate Rowing Tracker sharing/export path.
 
 ## Preconditions
 
@@ -42,58 +40,11 @@ do not count as the real camera-rig smoke test.
 - Local port `8765` available, or `UserSettings.sidecarPort` configured to the
   port used by the sidecar.
 
-## Install
+## Prepare the live sidecar
 
-Install the repo-local sidecar package from the repository root:
+Follow the [repository installation](sidecar-local-setup.md#install-from-this-repository) and the [live-provider start instructions](sidecar-local-setup.md#freemocap-live-runtime-provider-hook). Install the optional FreeMoCap extra if the provider needs it. Keep the loopback binding.
 
-```bash
-python3 -m venv .venv-sidecar
-source .venv-sidecar/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e "sidecar[freemocap]"
-rowing-tracker-sidecar --help
-```
-
-Do not use `pip install rowing-tracker-sidecar` unless a release note explicitly
-says public publishing has happened.
-
-## Start the live sidecar
-
-Start the sidecar with the injected live provider:
-
-```bash
-rowing-tracker-sidecar \
-  --source freemocap \
-  --freemocap-provider my_runtime_module:create_provider \
-  --port 8765
-```
-
-Leave the default local-only binding in place. Do not expose the sidecar port to
-the network for this smoke test.
-
-Verify health from another shell:
-
-```bash
-curl -s http://localhost:8765/health
-```
-
-Expected health shape:
-
-```json
-{
-  "status": "ready",
-  "fps": 30,
-  "cameras": 3,
-  "schemaVersion": 2,
-  "contractVersion": 1,
-  "sidecarVersion": "0.1.0",
-  "source": "freemocap",
-  "calibrationId": "rig-calibration-id"
-}
-```
-
-Do not proceed if `status` is not `ready`, fps is zero, the camera count is
-wrong, schema or contract versions are missing, or the calibration id is absent.
+Check `curl http://localhost:8765/health` in another shell. Confirm `source = freemocap`, the provider's calibration identifier, the actual camera count, a positive frame rate and `status = ready`. Resolve missing or incompatible fields before recording. [Expected versions](sidecar-local-setup.md#checking-compatibility)
 
 ## Record through Rowing Tracker
 
@@ -137,17 +88,9 @@ Rowing Tracker session id, replay result, and analysis summary in the issue or
 release checklist. Do not attach raw video, raw frame dumps, or full 3D pose
 streams to public issues.
 
-## Privacy expectations
+## Handling recordings
 
-- The sidecar should bind to `127.0.0.1` by default.
-- The sidecar should make no cloud calls.
-- Rowing Tracker capture and replay should keep raw video and raw 3D pose frames
-  local to the app storage configured for the operator.
-- Cloud AI is not part of this smoke test. Do not enable or verify cloud AI with
-  raw frames or reconstructable body geometry.
-- If an operator later enables detailed AI sharing, only the documented Rowing
-  Tracker AI payload tiers apply; that is separate from this hardware smoke
-  procedure.
+Keep the sidecar on loopback and use the app's local capture storage for this test. Raw video and pose frames are excluded from OpenAI requests at every sharing level. Publish only the sanitized results listed above. [OpenAI payload policy](adr/0004-cloud-ai-mocap-payload-tiers.md) · [Real-recording qualification](https://github.com/rupertgermann/rowing-tracker/issues/148)
 
 ## CI status
 

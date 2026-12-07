@@ -18,9 +18,9 @@ The Dashboard is the at-a-glance home screen. It combines lifetime and time-filt
 
 | Control | What it does | State or caution |
 | --- | --- | --- |
-| 7 Days / 30 Days / 90 Days / All Time | Recalculates the top metrics and the data available to the page for that range. | The pressed button is the active range. All Time was active during capture. |
-| First month selector | Chooses the month whose metrics are shown as the primary values. | July 2026 was selected during capture. |
-| Second month selector | Chooses the comparison month used for the “vs prev” values and percentage direction. | June 2026 was selected during capture. |
+| 7 Days / 30 Days / 90 Days / All Time | Recalculates the top metrics and the data available to the page for that range. | The pressed button is the active range. |
+| First month selector | Chooses the month whose metrics are shown as the primary values. | Shown on the monthly comparison. |
+| Second month selector | Chooses the comparison month used for the “vs prev” values and percentage direction. | Choose the baseline month here. |
 | Refresh | Requests a new AI insight analysis from current training data. | **Writes data.** Requires configured cloud AI; the button shows progress while generation runs. |
 | View All | Opens the complete Insights module. | The label includes the current total insight count. |
 | Helpful / Not helpful | Records feedback for the selected insight. | **Writes data.** The feedback controls disappear after a choice and are replaced by “Feedback recorded.” |
