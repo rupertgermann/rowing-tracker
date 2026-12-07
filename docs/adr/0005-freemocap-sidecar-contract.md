@@ -11,7 +11,7 @@ The sidecar listens on loopback. The default port is 8765. The app checks readin
 | Request | Purpose |
 | --- | --- |
 | `GET /health` | Read status, frame rate, camera count, calibration identifier, diagnostics, frame schema and contract version. |
-| `POST /session/start` | Arm a ready source and return its session and calibration identifiers. |
+| `POST /session/start` | Arm a ready source and return its session ID and any calibration ID supplied for that session. |
 | `WS /pose-stream` | Send one schema-v2 message per frame while capturing. |
 | `POST /session/stop` | End the active capture. |
 
@@ -22,7 +22,7 @@ The app expects contract version 1 and frame schema 2. A Python frame carries `s
 | Capture | Stream coordinates | Calibration |
 | --- | --- | --- |
 | Browser v1 | Normalized 2D x/y and confidence | The MocapSession stores catch and finish references. |
-| Sidecar v2 | 3D x/y/z in millimeters and confidence | The binary header records coordinate space and camera count. The MocapSession row holds calibration ID and camera count. |
+| Sidecar v2 | 3D x/y/z in millimeters and confidence | The binary header records coordinate space and camera count. A FreeMoCap source must report a calibration ID to pass the [readiness check](../sidecar-local-setup.md#checking-compatibility). The MocapSession row stores the camera count and any calibration ID returned at session start. |
 
 The side-view rules use world z as horizontal and world y as vertical, with the right-side landmarks. The rig must be aligned with the rowing motion in the yz plane, y in the supported image-down convention and x lateral. The projection uses a common scale for both axes to preserve sagittal angles. Arbitrary rig orientation still needs upstream alignment. [Projection code](../../src/lib/mocap/analysis/projection.ts)
 

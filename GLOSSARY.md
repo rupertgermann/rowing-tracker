@@ -29,7 +29,7 @@ A mocap session always begins life as `pose-segmented`. When linked to a `Rowing
 
 ### MocapSession
 
-A captured rowing session containing video + pose stream + derived metrics + faults. Independent of `RowingSession` (which is CSV/erg-derived). May exist standalone (no CSV linked) or be linked to exactly one `RowingSession`.
+A camera capture recorded independently of an imported `RowingSession`. A pose-backed capture contains a pose stream for computing stroke metrics and faults and can be linked to one workout. A video-only capture stays standalone.
 
 Lifecycle states: `capturing` → `analyzing` → `ready`. Linking is represented by `rowingSessionId`, not by a separate status.
 
@@ -99,4 +99,4 @@ Two distinct calibration concepts — do not conflate:
 
 **Browser comparison metrics:** `catchReferenceDeltaDeg` and `finishReferenceDeltaDeg` subtract the reference torso back angle from the corresponding stroke angle, in degrees, using the same near-side shoulder/hip angle to horizontal as the absolute metrics. Positive means more upright; negative means less upright. Each phase is independent. Missing, mismatched-perspective, non-finite, coincident shoulder/hip, or low-confidence (<0.25) references are unavailable. Browser comparisons do not apply to sidecar captures. Live completed-stroke and replay panels display these differences; fault severity continues to use absolute angles. Known synthetic reference poses verify arithmetic and persistence; representative real recordings still need qualification before these comparisons can be relied on for coaching.
 
-**Sidecar calibration** establishes a shared world-space frame across cameras. The live provider owns the rig calibration, for example with a ChArUco board. The app records the provider’s calibration identifier on `MocapSession` when supplied. Recalibrate when the rig changes. [Local sidecar setup](docs/sidecar-local-setup.md)
+**Sidecar calibration** establishes a shared world-space frame across cameras. The live provider calibrates the rig, for example with a ChArUco board. A FreeMoCap source must include its calibration identifier in the health response before capture can start. The app saves the identifier returned at session start on `MocapSession` when present. Recalibrate when the rig changes. [Sidecar readiness checks](docs/sidecar-local-setup.md#checking-compatibility)

@@ -177,7 +177,7 @@ Heart Rate Response appears when the workout includes heart-rate data.
 - **Local Development**: Docker-based PostgreSQL plus Mailpit for SMTP
 - **Cloud Ready**: Supabase (pooler + direct URL) supported for production
 - **Memory System**: Upload and store PDFs and images for AI analysis; files are kept on disk and referenced by `MemoryDocument.filePath`. Deployments need persistent disk storage for these uploads.
-- **Mocap Storage**: Recorded video and the `PoseFrameStream` binary blob are stored side-by-side on the same backend (local `storage/` directory or Vercel Blob), referenced by `MocapSession.videoStoragePath` and `MocapSession.poseStreamPath`. Cloud uploads store ordered chunks and a small index; reads expose one logical file without rewriting earlier chunks during capture.
+- **Mocap Storage**: The app stores recorded video and any pose stream on the configured backend (the local `storage/` directory or Vercel Blob). Cloud uploads use ordered chunks and a small index so readers can access each recording as one logical file. [Pose stream storage](docs/adr/0001-pose-frame-stream-as-binary-blob.md)
 - **Session Cache Invalidation**: Rowing-session mutations bump `UserSettings.sessionsRevision`; client caches use the revision plus row count to reuse lean lists safely and hydrate detail data only when needed
 - **Data Privacy**: Workout data, mocap video, and pose data are scoped by user ID. User-provided AI keys are stored in browser `localStorage`.
 
@@ -205,7 +205,7 @@ Heart Rate Response appears when the workout includes heart-rate data.
 - **Multi-Camera Sidecar Capture**: Optional freemocap sidecar on localhost (default port `8765`) provides `sidecar-3d` capture with `world-mm-3d` keypoints, `cameraCount`, `calibrationId`, and `reprojectionErrorMm` quality data.
 - **Capture Perspectives**: Browser sessions use `side-left` or `side-right`; sidecar sessions use `sidecar-3d`. Metrics that need multi-camera geometry are marked as `requires-multi-cam` on side-view captures instead of being estimated.
 - **Record-Only Capture**: Browser sessions can persist video without a pose stream. Record-only sessions finalize with `analysisMode: "record-only"` and cannot be linked or reanalyzed until pose data exists.
-- **Per-Session Calibration**: Browser capture stores catch and finish reference frames on the `MocapSession`. Sidecar capture stores the sidecar's Charuco `calibrationId` for traceability.
+- **Per-Session Calibration**: Browser pose capture stores catch and finish reference frames on the `MocapSession`. A live FreeMoCap rig must report its provider's calibration ID before recording. [Sidecar readiness checks](docs/sidecar-local-setup.md#checking-compatibility)
 - **Pose Frame Stream**: A versioned binary `PoseFrameStream` blob is appended in chunks via `POST /api/mocap/sessions/:id/pose-stream`. v1 stores normalized 2D `{x, y, confidence}` frames; v2 stores sidecar `world-mm-3d` `{x, y, z, confidence}` frames.
 - **Guarded Lifecycle**: `MocapSession.status` moves through `capturing`, `analyzing`, and `ready`. Finalize, link, unlink, and reanalysis routes use guarded transitions and return normalized `{ ok, analysisMode, strokeMetricCount, faultCount }` responses on success.
 - **Stroke Segmentation**: `pose-segmented` boundaries are computed from the pose stream. Linking a `MocapSession` to a `RowingSession` re-segments atomically to `csv-aligned` using SmartRow `StrokeData`.
@@ -214,7 +214,7 @@ Heart Rate Response appears when the workout includes heart-rate data.
 - **Live Coaching Cues**: Post-stroke cues (≤ 1 s after the stroke completes) via the `LiveCoachingEngine`, with optional spoken audio (`speakCue`) and configurable verbosity in `UserSettings.mocapPreferences`.
 - **Auto-Link on CSV Import**: When a CSV import produces a `RowingSession` whose timestamp overlaps a `MocapSession` capture window by ±2 minutes, the user is prompted to link them. Linking is bidirectional, exclusive, and reversible (`/unlink` endpoint).
 - **Re-Analysis Endpoint**: `POST /api/mocap/sessions/:id/reanalyze` re-runs the segmenter, metrics calculator, and fault detector with current rules so old sessions use current thresholds.
-- **Cloud-AI Payload Tiers**: AI gets a `PostureFault` summary by default; per-stroke metrics are opt-in via `UserSettings.mocapDetailedAIShare`; raw frames never cross to cloud (see ADR-0004).
+- **Posture data shared with OpenAI**: With cloud AI enabled, the default is a fault summary. Per-stroke measurements require a separate opt-in. Video and raw pose frames are excluded from OpenAI requests at both sharing levels. Capture files use local disk or the configured Vercel Blob storage. [Posture data policy](docs/adr/0004-cloud-ai-mocap-payload-tiers.md)
 
 ## Tech Stack
 
@@ -513,7 +513,7 @@ rowing-tracker/
 2. **Import**:
    - **Sync**: `/api/smartrow/sync` runs Playwright against smartrow.fit → returns CSV + base64 ZIP → client parses with papaparse / jszip → saved to PostgreSQL
    - **Manual**: User drops CSV/ZIP → client-side validation → saved to PostgreSQL
-3. **Mocap Capture**: Browser webcam or freemocap sidecar → chunked HTTP uploads of video and `PoseFrameStream` → guarded finalize → pose-segmented metrics and faults for analyzable captures, or `record-only` for video-only captures
+3. **Mocap Capture**: Browser recordings upload video. Browser pose tracking and the optional sidecar also produce a pose stream for analysis. Finalization produces pose-segmented measurements or a video-only recording.
 4. **Storage**:
    - User data, sessions, plans, mocap rows → PostgreSQL via Prisma
    - Award images and memory documents → persistent file system; mocap video, pose streams, and avatars → file system or Vercel Blob

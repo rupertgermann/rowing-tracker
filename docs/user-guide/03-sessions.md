@@ -36,8 +36,8 @@ The header and summary area displays distance, duration, average pace, average p
 | Previous / Next | Opens the adjacent workout in chronological order. | One direction is omitted at the end of the list. |
 | View mocap | Opens the linked mocap replay. | Conditional on a mocap link. |
 | Delete | Opens confirmation and permanently removes this rowing session. | Unlink any associated MoCap capture first. |
-| Stroke-data file picker | Selects a detailed SmartRow CSV to enhance this workout. | Unlink any associated MoCap capture before adding or replacing strokes. |
-| Clear | Removes the imported stroke data and its derived analysis from this workout. | Unlink any associated MoCap capture first. Shown when stroke data exists. |
+| Stroke-data file picker | Adds a detailed SmartRow CSV to this workout. | Shown when the workout has no stroke data. Unlink any associated MoCap capture first. |
+| Clear | Removes this workout’s imported stroke data and derived analysis after confirmation. | Shown when stroke data exists. Unlink any associated MoCap capture first. |
 | Overview & Stats | Shows summary stroke metrics plus Power & Stroke Rate. | Enhanced sessions only. |
 | Performance Graphs | Shows Pace Analysis, Work per Stroke, Stroke Length, and Heart Rate when present. | Enhanced sessions only. |
 | Segments | Shows interval/segment analysis, rolling power, and rolling split charts. | Enhanced sessions only. |
@@ -45,7 +45,9 @@ The header and summary area displays distance, duration, average pace, average p
 | Explain icon on a chart | Sends that chart’s title, data, and session context to AI Coach. | **Writes a conversation when AI is configured.** The compact icon is currently not text-labelled in the chart UI. |
 | Chart hover | Shows the exact stroke, segment, or metric values. | Read-only. |
 
-The selected analysis tab is remembered by the browser. A session without a stroke file shows the upload panel instead of the four analysis tabs.
+To replace a stroke CSV, first open **View mocap** and choose **Unlink** if the workout has a linked capture. In the workout detail, select **Clear** and confirm. When **Upload Stroke Data** appears, choose the replacement CSV.
+
+The browser remembers the selected analysis tab.
 
 ## Related modules
 

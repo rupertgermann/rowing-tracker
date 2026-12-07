@@ -176,7 +176,9 @@ comes from the sidecar's `calibrationId`.
 
 ## Checking compatibility
 
-`GET /health` must report `ready`, frame schema 2, contract version 1 and a sidecar package version. If starting capture returns HTTP 409, read the readiness diagnostics in the response. The app's connect, status and stop routes are scoped to the signed-in rower's capture. [Wire messages, versions and coordinate conventions](adr/0005-freemocap-sidecar-contract.md)
+`GET /health` must report `ready`, frame schema 2, contract version 1, a positive frame rate and at least one camera. A FreeMoCap source must also report a `calibrationId`. Synthetic input can omit it. The package version (`sidecarVersion`) is optional. When it is absent, the app records `unknown` as the package version in the capture metadata.
+
+If starting capture returns HTTP 409, read the readiness diagnostics in the response. The app's connect, status and stop routes are scoped to the signed-in rower's capture. [Wire messages and coordinate conventions](adr/0005-freemocap-sidecar-contract.md)
 
 ## Troubleshooting
 

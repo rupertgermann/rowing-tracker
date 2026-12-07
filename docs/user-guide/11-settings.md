@@ -32,7 +32,9 @@ The left category buttons switch the visible card. **Reset Category** restores e
 | Control | Contents | How to use the file |
 | --- | --- | --- |
 | Download account summary (JSON) | Server-saved profile, workouts, selected stroke fields and other listed records. Credentials, original files and MoCap recordings are excluded. | Use it to inspect your account data. It cannot restore an account. [Included and excluded fields](../account-summary-export.md) |
-| Export Settings | The current browser settings as plain JSON. This can include your OpenAI API key, SmartRow email and password, and personal AI context. | Keep the file private. **Import Settings** applies a compatible settings file to this browser. |
+| Export Settings | The current browser settings as plain JSON. This can include your OpenAI API key, SmartRow email and password, and personal AI context. | Keep the file private. |
+
+**Import Settings** loads the file into this browser. If you are signed in, it can also overwrite account settings, including your personal AI context and your choice about sharing detailed posture data. During import, the OpenAI key and SmartRow credentials stay in this browser.
 
 ### Storage and clearing data
 
@@ -88,7 +90,9 @@ The reset icon on a card restores its thresholds. **Reset all** in **Posture Fau
 
 Turn on **Enable Cloud AI Features**, enter your own OpenAI API key and save it. The key is stored in this browser. OpenAI bills your account directly. Without your key, OpenAI features are off. Workout import, statistics and webcam posture tracking still work.
 
-If you see **Hosted AI unavailable**, this build hides the key field. When running from source, set `NEXT_PUBLIC_AI_MODE=personal` in `.env.local` before starting or building the app. Restart the dev server, or rebuild and restart a packaged build. Both distributions follow the [same BYOK policy](../prd.md#distribution-and-ai-policy).
+**Hosted AI unavailable** means the key field is disabled in this build. When running from source, set `NEXT_PUBLIC_AI_MODE=personal` in `.env.local` and restart the dev server. For a production build, set it before building the app.
+
+The macOS installer in development currently builds without this flag. Its key field will become available when the installer is built with `personal`. Both distributions require the rower's own key for OpenAI features. [Distribution and AI policy](../prd.md#distribution-and-ai-policy)
 
 ![AI provider and model settings](images/11-settings-ai.png)
 
